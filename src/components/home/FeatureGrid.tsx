@@ -41,7 +41,7 @@ const features: FeatureCard[] = [
       "Locate your polling station by county, constituency, or ward. Get directions, opening hours, and a checklist of what to bring on election day.",
     icon: MapPin,
     accent: "#006400",
-    href: "/stations",
+    href: "/explore/stations",
   },
   {
     id: "practice-voting",
@@ -50,7 +50,7 @@ const features: FeatureCard[] = [
       "Simulate the 6-ballot general election in a safe, guided environment. Learn how to mark each ballot correctly and avoid common mistakes that spoil votes.",
     icon: Vote,
     accent: "#C8A951",
-    href: "/practice",
+    href: "/practice-vote",
   },
 ];
 
