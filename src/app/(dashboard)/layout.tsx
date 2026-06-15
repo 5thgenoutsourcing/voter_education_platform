@@ -338,7 +338,13 @@ export default function DashboardLayout({
             </Link>
           </div>
 
-          <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-1.5 scrollbar-hide">
+          <nav
+            className="flex-1 overflow-y-auto px-3 py-4 space-y-1.5 sidebar-scroll"
+            style={{
+              scrollbarWidth: "thin",
+              scrollbarColor: "rgba(255,255,255,0.08) transparent",
+            }}
+          >
             {sidebarNav.map((group) => (
               <NavGroupItem
                 key={group.label}
@@ -348,7 +354,7 @@ export default function DashboardLayout({
             ))}
           </nav>
 
-          <div className="border-t border-white/[0.06] px-3 py-4 space-y-1">
+                  <div className="border-t border-white/[0.06] bg-white/[0.015] px-3 py-4 space-y-1">
             <Link
               href="/profile"
               className={cn(
@@ -436,7 +442,8 @@ export default function DashboardLayout({
                   animate={{ x: 0 }}
                   exit={{ x: "-100%" }}
                   transition={{ type: "spring", damping: 30, stiffness: 300 }}
-                  className="fixed top-0 left-0 bottom-0 z-50 w-72 max-w-[85vw] backdrop-blur-2xl bg-[#0a0a0f]/95 border-r border-white/[0.06] lg:hidden overflow-y-auto"
+                  className="fixed top-0 left-0 bottom-0 z-50 w-72 max-w-[85vw] backdrop-blur-2xl bg-[#0a0a0f]/95 border-r border-white/[0.06] lg:hidden overflow-y-auto sidebar-scroll"
+                  style={{ scrollbarWidth: "thin", scrollbarColor: "rgba(255,255,255,0.08) transparent" }}
                 >
                   <div className="flex items-center justify-between px-6 py-5 border-b border-white/[0.06]">
                     <Link href="/dashboard">
@@ -467,7 +474,7 @@ export default function DashboardLayout({
                     ))}
                   </nav>
 
-                  <div className="border-t border-white/[0.06] px-3 py-4 space-y-1">
+          <div className="border-t border-white/[0.06] bg-white/[0.015] px-3 py-4 space-y-1">
                     <Link
                       href="/profile"
                       onClick={() => setSidebarOpen(false)}
