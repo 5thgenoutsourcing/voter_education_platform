@@ -4,6 +4,10 @@ import { db } from "./db";
 
 export const auth = betterAuth({
   database: prismaAdapter(db, { provider: "postgresql" }),
+  trustedOrigins: [
+    process.env.BETTER_AUTH_URL || "http://localhost:3000",
+    "https://voter-education-platform.vercel.app",
+  ],
   emailAndPassword: {
     enabled: true,
   },
