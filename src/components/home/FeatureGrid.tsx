@@ -32,7 +32,7 @@ const features: FeatureCard[] = [
       "Explore all 18 constitutional rights and freedoms guaranteed under Kenya's Bill of Rights. Understand what the law protects and how to exercise your rights.",
     icon: Shield,
     accent: "#D62828",
-    href: "/rights",
+    href: "/learn/rights",
   },
   {
     id: "find-station",
