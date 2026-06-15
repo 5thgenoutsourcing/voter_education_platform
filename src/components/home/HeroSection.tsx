@@ -1,10 +1,71 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useCallback } from "react";
 import { motion, useInView } from "motion/react";
-import { ChevronDown, Users, MapPin, ScrollText, Briefcase } from "lucide-react";
+import { ChevronDown, Users, MapPin, ScrollText, Briefcase, Clock } from "lucide-react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
+
+const ELECTION_DATE = new Date("2027-08-10T06:00:00+03:00");
+
+function CountdownCard() {
+  const [timeLeft, setTimeLeft] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
+
+  const calc = useCallback(() => {
+    const now = new Date();
+    const diff = ELECTION_DATE.getTime() - now.getTime();
+
+    if (diff <= 0) return { days: 0, hours: 0, minutes: 0, seconds: 0 };
+
+    return {
+      days: Math.floor(diff / (1000 * 60 * 60 * 24)),
+      hours: Math.floor((diff / (1000 * 60 * 60)) % 24),
+      minutes: Math.floor((diff / (1000 * 60)) % 60),
+      seconds: Math.floor((diff / 1000) % 60),
+    };
+  }, []);
+
+  useEffect(() => {
+    setTimeLeft(calc());
+    const timer = setInterval(() => setTimeLeft(calc()), 1000);
+    return () => clearInterval(timer);
+  }, [calc]);
+
+  const units = [
+    { value: timeLeft.days, label: "Days" },
+    { value: timeLeft.hours, label: "Hours" },
+    { value: timeLeft.minutes, label: "Minutes" },
+    { value: timeLeft.seconds, label: "Seconds" },
+  ];
+
+  return (
+    <div
+      className={cn(
+        "inline-flex items-center gap-2 px-6 py-4",
+        "backdrop-blur-2xl bg-white/[0.03] border border-white/[0.08] rounded-2xl shadow-2xl shadow-black/30"
+      )}
+    >
+      <Clock className="h-5 w-5 text-[#C8A951] shrink-0" />
+      <div className="flex items-center gap-4 sm:gap-6">
+        {units.map((unit, i) => (
+          <div key={unit.label} className="flex items-center gap-4 sm:gap-6">
+            <div className="text-center">
+              <div className="text-2xl sm:text-3xl font-bold tabular-nums text-white leading-none">
+                {String(unit.value).padStart(2, "0")}
+              </div>
+              <div className="text-[10px] sm:text-xs text-white/40 uppercase tracking-wider mt-1">
+                {unit.label}
+              </div>
+            </div>
+            {i < units.length - 1 && (
+              <span className="text-xl sm:text-2xl text-white/20 font-light leading-none -mt-3">:</span>
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 const stats = [
   { value: 22.1, suffix: "M", label: "Registered Voters", icon: Users },
@@ -166,11 +227,20 @@ export default function HeroSection() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.4 }}
-          className="text-base sm:text-lg text-white/60 max-w-2xl mx-auto mb-10 leading-relaxed"
+          className="text-base sm:text-lg text-white/60 max-w-2xl mx-auto mb-8 leading-relaxed"
         >
           Your comprehensive guide to Kenya&apos;s 2027 General Election — learn
           about your rights, candidates, and the voting process.
         </motion.p>
+
+        <motion.div
+          initial={{ opacity: 0, scale: 0.95 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.5, delay: 0.45 }}
+          className="mb-10"
+        >
+          <CountdownCard />
+        </motion.div>
 
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -186,7 +256,7 @@ export default function HeroSection() {
             <ChevronDown className="h-4 w-4 rotate-[-90deg] group-hover:translate-x-1 transition-transform" />
           </Link>
           <Link
-            href="/candidates"
+            href="/explore/candidates"
             className={cn(
               "inline-flex items-center gap-2 px-8 py-3.5 rounded-xl",
               "backdrop-blur-2xl bg-white/[0.05] border border-white/[0.12]",
