@@ -1,0 +1,88 @@
+import type { Badge } from "@/types";
+
+export const badges: Badge[] = [
+  {
+    id: "registered-voter",
+    name: "Registered Voter",
+    description: "You verified your voter registration status and confirmed you are on the IEBC voter roll.",
+    icon: "✅",
+    category: "achievement",
+  },
+  {
+    id: "rights-expert",
+    name: "Rights Expert",
+    description: "You completed all six constitutional rights modules and scored at least 80% in the rights quiz.",
+    icon: "📜",
+    category: "learning",
+  },
+  {
+    id: "county-champion",
+    name: "County Champion",
+    description: "You explored the full profile of every county including demographics, leadership, and devolved functions.",
+    icon: "🏛️",
+    category: "learning",
+  },
+  {
+    id: "first-time-voter",
+    name: "First-Time Voter",
+    description: "You completed the first-time voter guide including how to register, where to vote, and how to mark the ballot.",
+    icon: "🎉",
+    category: "achievement",
+  },
+  {
+    id: "ballot-ready",
+    name: "Ballot Ready",
+    description: "You studied all six elective positions, their responsibilities, and requirements, and completed the polling station guide.",
+    icon: "🗳️",
+    category: "engagement",
+  },
+  {
+    id: "civic-leader",
+    name: "Civic Leader",
+    description: "You shared voter education content with at least 10 other citizens through the platform's share feature.",
+    icon: "🌟",
+    category: "engagement",
+  },
+  {
+    id: "fake-news-hunter",
+    name: "Fake News Hunter",
+    description: "You identified and reported 5 instances of electoral misinformation or disinformation through the fact-checking tool.",
+    icon: "🔍",
+    category: "achievement",
+  },
+  {
+    id: "quest-master",
+    name: "Quest Master",
+    description: "You scored 100% on the full 40-question Kenyan civics and elections quiz — a perfect score!",
+    icon: "🏆",
+    category: "learning",
+  },
+  {
+    id: "community-voice",
+    name: "Community Voice",
+    description: "You submitted a public petition template, participated in a discussion forum, and contributed feedback on a policy issue.",
+    icon: "📢",
+    category: "engagement",
+  },
+  {
+    id: "election-watcher",
+    name: "Election Watcher",
+    description: "You reviewed the complete election timeline and marked key dates on your personal election countdown calendar.",
+    icon: "📅",
+    category: "learning",
+  },
+  {
+    id: "knowledge-seeker",
+    name: "Knowledge Seeker",
+    description: "You read at least 20 constitutional rights articles, full-text provisions, and their practical examples.",
+    icon: "📚",
+    category: "learning",
+  },
+  {
+    id: "pledge-keeper",
+    name: "Pledge Keeper",
+    description: "You took the voter integrity pledge committing to peaceful, informed, and responsible participation in the electoral process.",
+    icon: "🤝",
+    category: "engagement",
+  },
+];

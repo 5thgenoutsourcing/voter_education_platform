@@ -1,0 +1,261 @@
+import type { StationData } from "@/types";
+
+export const pollingStations: StationData[] = [
+  // Baringo (4 stations)
+  { id: "ps-001", name: "Kabarnet Primary School", ward: "Kabarnet Town", constituency: "Baringo Central", county: "Baringo", latitude: 0.4919, longitude: 35.7430 },
+  { id: "ps-002", name: "Eldama Ravine Secondary School", ward: "Eldama Ravine", constituency: "Eldama Ravine", county: "Baringo", latitude: 0.0500, longitude: 35.7333 },
+  { id: "ps-003", name: "Marigat Social Hall", ward: "Marigat", constituency: "Baringo South", county: "Baringo", latitude: 0.4667, longitude: 36.0000 },
+  { id: "ps-004", name: "Tenges Primary School", ward: "Tenges", constituency: "Baringo Central", county: "Baringo", latitude: 0.5667, longitude: 35.7000 },
+  // Bomet (4 stations)
+  { id: "ps-005", name: "Bomet Primary School", ward: "Bomet Town", constituency: "Bomet Central", county: "Bomet", latitude: -0.7833, longitude: 35.3333 },
+  { id: "ps-006", name: "Silibwet Primary School", ward: "Silibwet Township", constituency: "Bomet Central", county: "Bomet", latitude: -0.7667, longitude: 35.3167 },
+  { id: "ps-007", name: "Sotik Primary School", ward: "Sotik", constituency: "Sotik", county: "Bomet", latitude: -0.6833, longitude: 35.1167 },
+  { id: "ps-008", name: "Chepalungu DEB Primary School", ward: "Chepalungu", constituency: "Chepalungu", county: "Bomet", latitude: -0.7000, longitude: 35.2500 },
+  // Bungoma (5 stations)
+  { id: "ps-009", name: "Bungoma DEB Primary School", ward: "Bungoma Town", constituency: "Bungoma County", county: "Bungoma", latitude: 0.5667, longitude: 34.5667 },
+  { id: "ps-010", name: "Webuye DEB Primary School", ward: "Webuye East", constituency: "Webuye East", county: "Bungoma", latitude: 0.6167, longitude: 34.7667 },
+  { id: "ps-011", name: "Kimilili DEB Primary School", ward: "Kimilili", constituency: "Kimilili", county: "Bungoma", latitude: 0.7833, longitude: 34.7167 },
+  { id: "ps-012", name: "Chwele Secondary School", ward: "Chwele", constituency: "Sirisia", county: "Bungoma", latitude: 0.6667, longitude: 34.6000 },
+  { id: "ps-013", name: "Malakisi Primary School", ward: "Malakisi", constituency: "Sirisia", county: "Bungoma", latitude: 0.6333, longitude: 34.4833 },
+  // Busia (4 stations)
+  { id: "ps-014", name: "Busia Township Primary School", ward: "Busia Township", constituency: "Busia County", county: "Busia", latitude: 0.4600, longitude: 34.1167 },
+  { id: "ps-015", name: "Nambale Primary School", ward: "Nambale Township", constituency: "Nambale", county: "Busia", latitude: 0.4500, longitude: 34.2333 },
+  { id: "ps-016", name: "Amagoro Primary School", ward: "Amagoro", constituency: "Teso North", county: "Busia", latitude: 0.5833, longitude: 34.3167 },
+  { id: "ps-017", name: "Funyula DEB Primary School", ward: "Funyula", constituency: "Funyula", county: "Busia", latitude: 0.2833, longitude: 34.0833 },
+  // Elgeyo-Marakwet (4 stations)
+  { id: "ps-018", name: "Iten Primary School", ward: "Iten", constituency: "Marakwet East", county: "Elgeyo-Marakwet", latitude: 0.6667, longitude: 35.5000 },
+  { id: "ps-019", name: "Kapsowar Catholic Church Grounds", ward: "Kapsowar", constituency: "Marakwet West", county: "Elgeyo-Marakwet", latitude: 0.9833, longitude: 35.5500 },
+  { id: "ps-020", name: "Chepkorio Primary School", ward: "Chepkorio", constituency: "Keiyo South", county: "Elgeyo-Marakwet", latitude: 0.3833, longitude: 35.5333 },
+  { id: "ps-021", name: "Tambach Primary School", ward: "Tambach", constituency: "Keiyo North", county: "Elgeyo-Marakwet", latitude: 0.5500, longitude: 35.5000 },
+  // Embu (4 stations)
+  { id: "ps-022", name: "Embu Town Primary School", ward: "Embu Township", constituency: "Manyatta", county: "Embu", latitude: -0.5333, longitude: 37.4500 },
+  { id: "ps-023", name: "Runyenjes Primary School", ward: "Runyenjes Township", constituency: "Runyenjes", county: "Embu", latitude: -0.4333, longitude: 37.5500 },
+  { id: "ps-024", name: "Kiritiri DEB Primary School", ward: "Kiritiri", constituency: "Manyatta", county: "Embu", latitude: -0.6167, longitude: 37.4833 },
+  { id: "ps-025", name: "Siakago Primary School", ward: "Siakago", constituency: "Mbeere North", county: "Embu", latitude: -0.6500, longitude: 37.6000 },
+  // Garissa (4 stations)
+  { id: "ps-026", name: "Garissa Primary School", ward: "Garissa Township", constituency: "Garissa Township", county: "Garissa", latitude: -0.4500, longitude: 39.6500 },
+  { id: "ps-027", name: "Dadaab Primary School", ward: "Dadaab", constituency: "Dadaab", county: "Garissa", latitude: 0.0333, longitude: 40.3167 },
+  { id: "ps-028", name: "Balambala Primary School", ward: "Balambala", constituency: "Balambala", county: "Garissa", latitude: 0.1167, longitude: 39.5333 },
+  { id: "ps-029", name: "Modogashe Primary School", ward: "Modogashe", constituency: "Lagdera", county: "Garissa", latitude: 0.5000, longitude: 39.6667 },
+  // Homa Bay (5 stations)
+  { id: "ps-030", name: "Homa Bay Primary School", ward: "Homa Bay Town", constituency: "Homa Bay Town", county: "Homa Bay", latitude: -0.5167, longitude: 34.4500 },
+  { id: "ps-031", name: "Oyugis DEB Primary School", ward: "Oyugis", constituency: "Kasipul", county: "Homa Bay", latitude: -0.5000, longitude: 34.6833 },
+  { id: "ps-032", name: "Kendu Bay Primary School", ward: "Kendu Bay", constituency: "Karachuonyo", county: "Homa Bay", latitude: -0.3500, longitude: 34.6333 },
+  { id: "ps-033", name: "Mbita Primary School", ward: "Mbita", constituency: "Mbita", county: "Homa Bay", latitude: -0.4167, longitude: 34.2167 },
+  { id: "ps-034", name: "Rangwe DEB Primary School", ward: "Rangwe", constituency: "Rangwe", county: "Homa Bay", latitude: -0.5500, longitude: 34.5500 },
+  // Isiolo (3 stations)
+  { id: "ps-035", name: "Isiolo Primary School", ward: "Isiolo Township", constituency: "Isiolo North", county: "Isiolo", latitude: 0.3500, longitude: 37.5833 },
+  { id: "ps-036", name: "Garbatulla Primary School", ward: "Garbatulla", constituency: "Isiolo South", county: "Isiolo", latitude: 0.5333, longitude: 38.5167 },
+  { id: "ps-037", name: "Merti Primary School", ward: "Merti", constituency: "Isiolo North", county: "Isiolo", latitude: 1.0833, longitude: 38.6667 },
+  // Kajiado (4 stations)
+  { id: "ps-038", name: "Kajiado Primary School", ward: "Kajiado Township", constituency: "Kajiado Central", county: "Kajiado", latitude: -1.8500, longitude: 36.7833 },
+  { id: "ps-039", name: "Ngong Township Primary School", ward: "Ngong", constituency: "Kajiado North", county: "Kajiado", latitude: -1.3667, longitude: 36.6500 },
+  { id: "ps-040", name: "Loitokitok DEB Primary School", ward: "Loitokitok", constituency: "Kajiado South", county: "Kajiado", latitude: -2.9167, longitude: 37.5167 },
+  { id: "ps-041", name: "Kitengela Model Primary", ward: "Kitengela", constituency: "Kajiado East", county: "Kajiado", latitude: -1.5167, longitude: 36.9500 },
+  // Kakamega (6 stations)
+  { id: "ps-042", name: "Kakamega Primary School", ward: "Kakamega Town", constituency: "Kakamega County", county: "Kakamega", latitude: 0.2833, longitude: 34.7500 },
+  { id: "ps-043", name: "Mumias Primary School", ward: "Mumias Town", constituency: "Mumias East", county: "Kakamega", latitude: 0.3333, longitude: 34.4833 },
+  { id: "ps-044", name: "Butere DEB Primary School", ward: "Butere", constituency: "Butere", county: "Kakamega", latitude: 0.2000, longitude: 34.5000 },
+  { id: "ps-045", name: "Malava DEB Primary School", ward: "Malava", constituency: "Malava", county: "Kakamega", latitude: 0.4333, longitude: 34.8333 },
+  { id: "ps-046", name: "Shinyalu DEB Primary School", ward: "Shinyalu", constituency: "Shinyalu", county: "Kakamega", latitude: 0.2667, longitude: 34.7500 },
+  { id: "ps-047", name: "Lugari DEB Primary School", ward: "Lugari", constituency: "Lugari", county: "Kakamega", latitude: 0.6500, longitude: 34.9167 },
+  // Kericho (4 stations)
+  { id: "ps-048", name: "Kericho Primary School", ward: "Kericho Town", constituency: "Ainamoi", county: "Kericho", latitude: -0.3667, longitude: 35.2833 },
+  { id: "ps-049", name: "Litein DEB Primary School", ward: "Litein", constituency: "Bureti", county: "Kericho", latitude: -0.5500, longitude: 35.2000 },
+  { id: "ps-050", name: "Londiani DEB Primary School", ward: "Londiani", constituency: "Kipkelion East", county: "Kericho", latitude: -0.1167, longitude: 35.5333 },
+  { id: "ps-051", name: "Kipkelion DEB Primary School", ward: "Kipkelion", constituency: "Kipkelion West", county: "Kericho", latitude: -0.2333, longitude: 35.4167 },
+  // Kiambu (7 stations)
+  { id: "ps-052", name: "Kiambu Primary School", ward: "Kiambu Township", constituency: "Kiambu", county: "Kiambu", latitude: -1.1667, longitude: 36.8333 },
+  { id: "ps-053", name: "Thika DEB Primary School", ward: "Thika Town", constituency: "Thika Town", county: "Kiambu", latitude: -1.0500, longitude: 37.0833 },
+  { id: "ps-054", name: "Ruiru DEB Primary School", ward: "Ruiru", constituency: "Ruiru", county: "Kiambu", latitude: -1.1333, longitude: 36.9500 },
+  { id: "ps-055", name: "Limuru Girls School Grounds", ward: "Limuru Township", constituency: "Limuru", county: "Kiambu", latitude: -1.1000, longitude: 36.6333 },
+  { id: "ps-056", name: "Karuri DEB Primary School", ward: "Karuri", constituency: "Kiambaa", county: "Kiambu", latitude: -1.1500, longitude: 36.7833 },
+  { id: "ps-057", name: "Juja Farm Primary School", ward: "Juja Farm", constituency: "Juja", county: "Kiambu", latitude: -1.0667, longitude: 37.0167 },
+  { id: "ps-058", name: "Kikuyu Township Primary School", ward: "Kikuyu Township", constituency: "Kikuyu", county: "Kiambu", latitude: -1.2500, longitude: 36.6667 },
+  // Kilifi (5 stations)
+  { id: "ps-059", name: "Kilifi Primary School", ward: "Kilifi Township", constituency: "Kilifi North", county: "Kilifi", latitude: -3.6333, longitude: 39.8500 },
+  { id: "ps-060", name: "Malindi DEB Primary School", ward: "Malindi Town", constituency: "Malindi", county: "Kilifi", latitude: -3.2167, longitude: 40.1167 },
+  { id: "ps-061", name: "Mariakani Primary School", ward: "Mariakani", constituency: "Kaloleni", county: "Kilifi", latitude: -3.8667, longitude: 39.4833 },
+  { id: "ps-062", name: "Watamu Primary School", ward: "Watamu", constituency: "Kilifi North", county: "Kilifi", latitude: -3.3500, longitude: 40.0167 },
+  { id: "ps-063", name: "Mtwapa Primary School", ward: "Mtwapa", constituency: "Kilifi North", county: "Kilifi", latitude: -3.9500, longitude: 39.7500 },
+  // Kirinyaga (4 stations)
+  { id: "ps-064", name: "Kerugoya Primary School", ward: "Kerugoya Township", constituency: "Kirinyaga Central", county: "Kirinyaga", latitude: -0.5000, longitude: 37.2833 },
+  { id: "ps-065", name: "Wang'uru DEB Primary School", ward: "Wang'uru", constituency: "Mwea", county: "Kirinyaga", latitude: -0.6000, longitude: 37.4333 },
+  { id: "ps-066", name: "Kianyaga Primary School", ward: "Kianyaga", constituency: "Gichugu", county: "Kirinyaga", latitude: -0.4167, longitude: 37.4000 },
+  { id: "ps-067", name: "Kutus Primary School", ward: "Kutus", constituency: "Kirinyaga Central", county: "Kirinyaga", latitude: -0.5167, longitude: 37.3167 },
+  // Kisii (5 stations)
+  { id: "ps-068", name: "Kisii Primary School", ward: "Kisii Town", constituency: "Kitutu Chache North", county: "Kisii", latitude: -0.6833, longitude: 34.7667 },
+  { id: "ps-069", name: "Kenyenya DEB Primary School", ward: "Kenyenya", constituency: "Bomachoge Borabu", county: "Kisii", latitude: -0.7833, longitude: 34.8667 },
+  { id: "ps-070", name: "Ogembo Primary School", ward: "Ogembo", constituency: "Bomachoge Chache", county: "Kisii", latitude: -0.8000, longitude: 34.7000 },
+  { id: "ps-071", name: "Nyamache DEB Primary School", ward: "Nyamache", constituency: "Bobasi", county: "Kisii", latitude: -0.7167, longitude: 34.6333 },
+  { id: "ps-072", name: "Keumbu DEB Primary School", ward: "Keumbu", constituency: "Kitutu Chache South", county: "Kisii", latitude: -0.6667, longitude: 34.8000 },
+  // Kisumu (6 stations)
+  { id: "ps-073", name: "Kisumu Central Primary School", ward: "Kisumu Central", constituency: "Kisumu Central", county: "Kisumu", latitude: -0.1000, longitude: 34.7500 },
+  { id: "ps-074", name: "Nyakach DEB Primary School", ward: "Nyakach", constituency: "Nyakach", county: "Kisumu", latitude: -0.2000, longitude: 34.8833 },
+  { id: "ps-075", name: "Muhoroni Primary School", ward: "Muhoroni Town", constituency: "Muhoroni", county: "Kisumu", latitude: -0.1500, longitude: 35.0667 },
+  { id: "ps-076", name: "Ahero Primary School", ward: "Ahero", constituency: "Nyando", county: "Kisumu", latitude: -0.1833, longitude: 34.9167 },
+  { id: "ps-077", name: "Maseno University Grounds", ward: "Maseno", constituency: "Kisumu West", county: "Kisumu", latitude: -0.0167, longitude: 34.6000 },
+  { id: "ps-078", name: "Nyalenda Community Hall", ward: "Nyalenda", constituency: "Kisumu Central", county: "Kisumu", latitude: -0.1167, longitude: 34.7667 },
+  // Kitui (5 stations)
+  { id: "ps-079", name: "Kitui Primary School", ward: "Kitui Township", constituency: "Kitui Central", county: "Kitui", latitude: -1.3667, longitude: 38.0167 },
+  { id: "ps-080", name: "Mwingi DEB Primary School", ward: "Mwingi Town", constituency: "Mwingi Central", county: "Kitui", latitude: -0.9333, longitude: 38.0667 },
+  { id: "ps-081", name: "Mutomo DEB Primary School", ward: "Mutomo", constituency: "Kitui South", county: "Kitui", latitude: -1.7667, longitude: 38.1333 },
+  { id: "ps-082", name: "Kabati Primary School", ward: "Kabati", constituency: "Kitui West", county: "Kitui", latitude: -1.2667, longitude: 37.9000 },
+  { id: "ps-083", name: "Kyuso Primary School", ward: "Kyuso", constituency: "Mwingi North", county: "Kitui", latitude: -0.6500, longitude: 38.3000 },
+  // Kwale (4 stations)
+  { id: "ps-084", name: "Kwale DEB Primary School", ward: "Kwale Township", constituency: "Matuga", county: "Kwale", latitude: -4.1667, longitude: 39.4500 },
+  { id: "ps-085", name: "Ukunda Primary School", ward: "Ukunda", constituency: "Msambweni", county: "Kwale", latitude: -4.2833, longitude: 39.5833 },
+  { id: "ps-086", name: "Kinango DEB Primary School", ward: "Kinango", constituency: "Kinango", county: "Kwale", latitude: -4.0500, longitude: 39.2667 },
+  { id: "ps-087", name: "Lunga Lunga Primary School", ward: "Lunga Lunga", constituency: "Lunga Lunga", county: "Kwale", latitude: -4.5667, longitude: 39.0333 },
+  // Laikipia (4 stations)
+  { id: "ps-088", name: "Nanyuki DEB Primary School", ward: "Nanyuki Town", constituency: "Laikipia East", county: "Laikipia", latitude: 0.0167, longitude: 37.0667 },
+  { id: "ps-089", name: "Nyahururu Primary School", ward: "Nyahururu Town", constituency: "Laikipia West", county: "Laikipia", latitude: 0.0333, longitude: 36.3667 },
+  { id: "ps-090", name: "Rumuruti Primary School", ward: "Rumuruti", constituency: "Laikipia West", county: "Laikipia", latitude: 0.2667, longitude: 36.5333 },
+  { id: "ps-091", name: "Doldol Primary School", ward: "Doldol", constituency: "Laikipia North", county: "Laikipia", latitude: 0.4167, longitude: 37.0833 },
+  // Lamu (3 stations)
+  { id: "ps-092", name: "Lamu Primary School", ward: "Lamu Town", constituency: "Lamu East", county: "Lamu", latitude: -2.2667, longitude: 40.9000 },
+  { id: "ps-093", name: "Mpeketoni Primary School", ward: "Mpeketoni", constituency: "Lamu West", county: "Lamu", latitude: -2.3833, longitude: 40.6833 },
+  { id: "ps-094", name: "Hindi Primary School", ward: "Hindi", constituency: "Lamu West", county: "Lamu", latitude: -2.1667, longitude: 40.4500 },
+  // Machakos (5 stations)
+  { id: "ps-095", name: "Machakos Primary School", ward: "Machakos Town", constituency: "Machakos Town", county: "Machakos", latitude: -1.5167, longitude: 37.2667 },
+  { id: "ps-096", name: "Mavoko DEB Primary School", ward: "Athi River", constituency: "Mavoko", county: "Machakos", latitude: -1.4500, longitude: 36.9833 },
+  { id: "ps-097", name: "Kangundo DEB Primary School", ward: "Kangundo Town", constituency: "Kangundo", county: "Machakos", latitude: -1.3500, longitude: 37.3500 },
+  { id: "ps-098", name: "Matuu Primary School", ward: "Matuu", constituency: "Yatta", county: "Machakos", latitude: -1.1500, longitude: 37.4833 },
+  { id: "ps-099", name: "Mwala Primary School", ward: "Mwala", constituency: "Mwala", county: "Machakos", latitude: -1.3167, longitude: 37.4500 },
+  // Makueni (5 stations)
+  { id: "ps-100", name: "Wote Primary School", ward: "Wote Town", constituency: "Makueni", county: "Makueni", latitude: -1.7833, longitude: 37.6167 },
+  { id: "ps-101", name: "Emali DEB Primary School", ward: "Emali", constituency: "Kibwezi West", county: "Makueni", latitude: -2.1333, longitude: 37.5333 },
+  { id: "ps-102", name: "Sultan Hamud Primary School", ward: "Sultan Hamud", constituency: "Kibwezi East", county: "Makueni", latitude: -2.0667, longitude: 37.4167 },
+  { id: "ps-103", name: "Mbooni Primary School", ward: "Mbooni", constituency: "Mbooni", county: "Makueni", latitude: -1.6500, longitude: 37.5000 },
+  { id: "ps-104", name: "Kathonzweni Primary School", ward: "Kathonzweni", constituency: "Makueni", county: "Makueni", latitude: -1.7667, longitude: 37.5833 },
+  // Mandera (4 stations)
+  { id: "ps-105", name: "Mandera Primary School", ward: "Mandera Township", constituency: "Mandera East", county: "Mandera", latitude: 3.9333, longitude: 41.8667 },
+  { id: "ps-106", name: "El Wak Primary School", ward: "El Wak", constituency: "Mandera South", county: "Mandera", latitude: 2.8000, longitude: 40.9167 },
+  { id: "ps-107", name: "Takaba Primary School", ward: "Takaba", constituency: "Mandera West", county: "Mandera", latitude: 3.6667, longitude: 40.6667 },
+  { id: "ps-108", name: "Rhamu Primary School", ward: "Rhamu", constituency: "Mandera North", county: "Mandera", latitude: 3.9333, longitude: 41.2333 },
+  // Marsabit (3 stations)
+  { id: "ps-109", name: "Marsabit Primary School", ward: "Marsabit Township", constituency: "Saku", county: "Marsabit", latitude: 2.3333, longitude: 37.9833 },
+  { id: "ps-110", name: "Moyale Primary School", ward: "Moyale Township", constituency: "Moyale", county: "Marsabit", latitude: 3.5333, longitude: 39.0500 },
+  { id: "ps-111", name: "Laisamis Primary School", ward: "Laisamis", constituency: "Laisamis", county: "Marsabit", latitude: 1.7500, longitude: 37.7000 },
+  // Meru (6 stations)
+  { id: "ps-112", name: "Meru Primary School", ward: "Meru Township", constituency: "Imenti North", county: "Meru", latitude: 0.0500, longitude: 37.6500 },
+  { id: "ps-113", name: "Maua DEB Primary School", ward: "Maua Town", constituency: "Igembe South", county: "Meru", latitude: 0.2333, longitude: 37.9333 },
+  { id: "ps-114", name: "Timau Primary School", ward: "Timau", constituency: "Buuri", county: "Meru", latitude: 0.0833, longitude: 37.2500 },
+  { id: "ps-115", name: "Mikinduri Primary School", ward: "Mikinduri", constituency: "Tigania East", county: "Meru", latitude: 0.2000, longitude: 37.8833 },
+  { id: "ps-116", name: "Nkubu DEB Primary School", ward: "Nkubu", constituency: "Imenti South", county: "Meru", latitude: -0.0833, longitude: 37.6667 },
+  { id: "ps-117", name: "Laare Primary School", ward: "Laare", constituency: "Igembe North", county: "Meru", latitude: 0.3167, longitude: 37.9000 },
+  // Migori (5 stations)
+  { id: "ps-118", name: "Migori Primary School", ward: "Migori Town", constituency: "Suna East", county: "Migori", latitude: -1.0667, longitude: 34.4667 },
+  { id: "ps-119", name: "Rongo DEB Primary School", ward: "Rongo Town", constituency: "Rongo", county: "Migori", latitude: -0.7500, longitude: 34.5833 },
+  { id: "ps-120", name: "Kehancha Primary School", ward: "Kehancha", constituency: "Kuria East", county: "Migori", latitude: -1.0333, longitude: 34.5500 },
+  { id: "ps-121", name: "Awendo Primary School", ward: "Awendo Town", constituency: "Awendo", county: "Migori", latitude: -0.9000, longitude: 34.5667 },
+  { id: "ps-122", name: "Muhuru Bay Primary School", ward: "Muhuru Bay", constituency: "Nyatike", county: "Migori", latitude: -0.9500, longitude: 34.1500 },
+  // Mombasa (6 stations)
+  { id: "ps-123", name: "Mombasa Primary School", ward: "Mombasa Town", constituency: "Mvita", county: "Mombasa", latitude: -4.0500, longitude: 39.6667 },
+  { id: "ps-124", name: "Changamwe Primary School", ward: "Changamwe", constituency: "Changamwe", county: "Mombasa", latitude: -4.0167, longitude: 39.6167 },
+  { id: "ps-125", name: "Likoni DEB Primary School", ward: "Likoni", constituency: "Likoni", county: "Mombasa", latitude: -4.0833, longitude: 39.6667 },
+  { id: "ps-126", name: "Kisauni Primary School", ward: "Kisauni", constituency: "Kisauni", county: "Mombasa", latitude: -4.0000, longitude: 39.6833 },
+  { id: "ps-127", name: "Nyali Primary School", ward: "Nyali", constituency: "Nyali", county: "Mombasa", latitude: -4.0333, longitude: 39.7000 },
+  { id: "ps-128", name: "Jomvu Primary School", ward: "Jomvu", constituency: "Jomvu", county: "Mombasa", latitude: -4.0167, longitude: 39.6000 },
+  // Murang'a (5 stations)
+  { id: "ps-129", name: "Murang'a Primary School", ward: "Murang'a Town", constituency: "Kiharu", county: "Murang'a", latitude: -0.7167, longitude: 37.1500 },
+  { id: "ps-130", name: "Kangema DEB Primary School", ward: "Kangema", constituency: "Kangema", county: "Murang'a", latitude: -0.6833, longitude: 36.9667 },
+  { id: "ps-131", name: "Maragua Primary School", ward: "Maragua", constituency: "Maragwa", county: "Murang'a", latitude: -0.7833, longitude: 37.1333 },
+  { id: "ps-132", name: "Kenol Primary School", ward: "Kenol", constituency: "Maragwa", county: "Murang'a", latitude: -0.8333, longitude: 37.2000 },
+  { id: "ps-133", name: "Kandara Primary School", ward: "Kandara", constituency: "Kandara", county: "Murang'a", latitude: -0.8167, longitude: 37.0667 },
+  // Nairobi (8 stations)
+  { id: "ps-134", name: "Nairobi Primary School", ward: "Nairobi Central", constituency: "Starehe", county: "Nairobi City", latitude: -1.2833, longitude: 36.8167 },
+  { id: "ps-135", name: "Kibera Primary School", ward: "Kibera", constituency: "Kibra", county: "Nairobi City", latitude: -1.3167, longitude: 36.7833 },
+  { id: "ps-136", name: "Eastleigh Primary School", ward: "Eastleigh", constituency: "Kamukunji", county: "Nairobi City", latitude: -1.2667, longitude: 36.8500 },
+  { id: "ps-137", name: "Mathare Community Hall", ward: "Mathare", constituency: "Mathare", county: "Nairobi City", latitude: -1.2500, longitude: 36.8667 },
+  { id: "ps-138", name: "Westlands Primary School", ward: "Westlands", constituency: "Westlands", county: "Nairobi City", latitude: -1.2667, longitude: 36.8000 },
+  { id: "ps-139", name: "Dandora Primary School", ward: "Dandora", constituency: "Embakasi North", county: "Nairobi City", latitude: -1.2333, longitude: 36.9000 },
+  { id: "ps-140", name: "Kayole Primary School", ward: "Kayole", constituency: "Embakasi Central", county: "Nairobi City", latitude: -1.2833, longitude: 36.9167 },
+  { id: "ps-141", name: "Karen C Primary School", ward: "Karen", constituency: "Lang'ata", county: "Nairobi City", latitude: -1.3500, longitude: 36.7000 },
+  // Nakuru (7 stations)
+  { id: "ps-142", name: "Nakuru Primary School", ward: "Nakuru Town", constituency: "Nakuru Town East", county: "Nakuru", latitude: -0.2833, longitude: 36.0667 },
+  { id: "ps-143", name: "Naivasha DEB Primary School", ward: "Naivasha Town", constituency: "Naivasha", county: "Nakuru", latitude: -0.7167, longitude: 36.4333 },
+  { id: "ps-144", name: "Molo DEB Primary School", ward: "Molo Town", constituency: "Molo", county: "Nakuru", latitude: -0.2500, longitude: 35.7333 },
+  { id: "ps-145", name: "Gilgil Primary School", ward: "Gilgil", constituency: "Gilgil", county: "Nakuru", latitude: -0.5000, longitude: 36.3167 },
+  { id: "ps-146", name: "Njoro DEB Primary School", ward: "Njoro", constituency: "Njoro", county: "Nakuru", latitude: -0.3167, longitude: 35.9500 },
+  { id: "ps-147", name: "Bahati Primary School", ward: "Bahati", constituency: "Bahati", county: "Nakuru", latitude: -0.1667, longitude: 36.1167 },
+  { id: "ps-148", name: "Subukia DEB Primary School", ward: "Subukia", constituency: "Subukia", county: "Nakuru", latitude: -0.1000, longitude: 36.2000 },
+  // Nandi (4 stations)
+  { id: "ps-149", name: "Kapsabet DEB Primary School", ward: "Kapsabet Town", constituency: "Emgwen", county: "Nandi", latitude: 0.2000, longitude: 35.1000 },
+  { id: "ps-150", name: "Nandi Hills Primary School", ward: "Nandi Hills", constituency: "Nandi Hills", county: "Nandi", latitude: 0.1500, longitude: 35.1833 },
+  { id: "ps-151", name: "Mosoriot Primary School", ward: "Mosoriot", constituency: "Chesumei", county: "Nandi", latitude: 0.2667, longitude: 35.0500 },
+  { id: "ps-152", name: "Kobujoi DEB Primary School", ward: "Kobujoi", constituency: "Aldai", county: "Nandi", latitude: 0.1000, longitude: 34.9833 },
+  // Narok (4 stations)
+  { id: "ps-153", name: "Narok Primary School", ward: "Narok Town", constituency: "Narok North", county: "Narok", latitude: -1.0833, longitude: 35.8667 },
+  { id: "ps-154", name: "Kilgoris DEB Primary School", ward: "Kilgoris", constituency: "Kilgoris", county: "Narok", latitude: -1.0000, longitude: 34.8833 },
+  { id: "ps-155", name: "Ololung'a Primary School", ward: "Ololung'a", constituency: "Narok South", county: "Narok", latitude: -1.1667, longitude: 35.7333 },
+  { id: "ps-156", name: "Suswa DEB Primary School", ward: "Suswa", constituency: "Narok East", county: "Narok", latitude: -1.0833, longitude: 36.1333 },
+  // Nyamira (4 stations)
+  { id: "ps-157", name: "Nyamira Primary School", ward: "Nyamira Town", constituency: "Kitutu Masaba", county: "Nyamira", latitude: -0.5500, longitude: 34.9333 },
+  { id: "ps-158", name: "Keroka DEB Primary School", ward: "Keroka", constituency: "Kitutu Masaba", county: "Nyamira", latitude: -0.6000, longitude: 34.9167 },
+  { id: "ps-159", name: "Nyansiongo DEB Primary School", ward: "Nyansiongo", constituency: "Borabu", county: "Nyamira", latitude: -0.5167, longitude: 34.9333 },
+  { id: "ps-160", name: "Ekerenyo Primary School", ward: "Ekerenyo", constituency: "North Mugirango", county: "Nyamira", latitude: -0.5000, longitude: 34.9167 },
+  // Nyandarua (4 stations)
+  { id: "ps-161", name: "Ol Kalou DEB Primary School", ward: "Ol Kalou Town", constituency: "Ol Kalou", county: "Nyandarua", latitude: -0.2667, longitude: 36.3833 },
+  { id: "ps-162", name: "Engineer Primary School", ward: "Engineer", constituency: "Kinangop", county: "Nyandarua", latitude: -0.6667, longitude: 36.5500 },
+  { id: "ps-163", name: "Ndaragwa Primary School", ward: "Ndaragwa", constituency: "Ndaragwa", county: "Nyandarua", latitude: -0.0167, longitude: 36.5500 },
+  { id: "ps-164", name: "Njabini Primary School", ward: "Njabini", constituency: "Kinangop", county: "Nyandarua", latitude: -0.7333, longitude: 36.5833 },
+  // Nyeri (5 stations)
+  { id: "ps-165", name: "Nyeri Primary School", ward: "Nyeri Town", constituency: "Nyeri Town", county: "Nyeri", latitude: -0.4167, longitude: 36.9500 },
+  { id: "ps-166", name: "Karatina DEB Primary School", ward: "Karatina Town", constituency: "Mathira", county: "Nyeri", latitude: -0.4833, longitude: 37.1333 },
+  { id: "ps-167", name: "Othaya Primary School", ward: "Othaya", constituency: "Othaya", county: "Nyeri", latitude: -0.5667, longitude: 36.9667 },
+  { id: "ps-168", name: "Mukurwe-ini DEB Primary School", ward: "Mukurwe-ini", constituency: "Mukurwe-ini", county: "Nyeri", latitude: -0.5333, longitude: 37.0833 },
+  { id: "ps-169", name: "Kiganjo Teachers College Grounds", ward: "Kiganjo", constituency: "Nyeri Town", county: "Nyeri", latitude: -0.3833, longitude: 37.0167 },
+  // Samburu (3 stations)
+  { id: "ps-170", name: "Maralal Primary School", ward: "Maralal", constituency: "Samburu North", county: "Samburu", latitude: 1.1000, longitude: 36.7000 },
+  { id: "ps-171", name: "Wamba Primary School", ward: "Wamba", constituency: "Samburu East", county: "Samburu", latitude: 1.0167, longitude: 37.3500 },
+  { id: "ps-172", name: "Baragoi Primary School", ward: "Baragoi", constituency: "Samburu North", county: "Samburu", latitude: 1.7833, longitude: 36.7833 },
+  // Siaya (5 stations)
+  { id: "ps-173", name: "Siaya Primary School", ward: "Siaya Township", constituency: "Alego Usonga", county: "Siaya", latitude: 0.0667, longitude: 34.2833 },
+  { id: "ps-174", name: "Bondo DEB Primary School", ward: "Bondo Town", constituency: "Bondo", county: "Siaya", latitude: -0.1000, longitude: 34.2667 },
+  { id: "ps-175", name: "Ugunja Primary School", ward: "Ugunja", constituency: "Ugunja", county: "Siaya", latitude: 0.0333, longitude: 34.1667 },
+  { id: "ps-176", name: "Yala DEB Primary School", ward: "Yala", constituency: "Alego Usonga", county: "Siaya", latitude: 0.0833, longitude: 34.2333 },
+  { id: "ps-177", name: "Rarieda DEB Primary School", ward: "Rarieda", constituency: "Rarieda", county: "Siaya", latitude: -0.1167, longitude: 34.2667 },
+  // Taita-Taveta (3 stations)
+  { id: "ps-178", name: "Voi Primary School", ward: "Voi Township", constituency: "Voi", county: "Taita-Taveta", latitude: -3.3833, longitude: 38.5667 },
+  { id: "ps-179", name: "Wundanyi DEB Primary School", ward: "Wundanyi", constituency: "Wundanyi", county: "Taita-Taveta", latitude: -3.3667, longitude: 38.3500 },
+  { id: "ps-180", name: "Taveta Primary School", ward: "Taveta Town", constituency: "Taveta", county: "Taita-Taveta", latitude: -3.4000, longitude: 37.6667 },
+  // Tana River (3 stations)
+  { id: "ps-181", name: "Hola Primary School", ward: "Hola", constituency: "Galole", county: "Tana River", latitude: -1.5000, longitude: 40.0333 },
+  { id: "ps-182", name: "Garsen DEB Primary School", ward: "Garsen", constituency: "Garsen", county: "Tana River", latitude: -2.3833, longitude: 40.1333 },
+  { id: "ps-183", name: "Bura Primary School", ward: "Bura", constituency: "Bura", county: "Tana River", latitude: -1.1500, longitude: 39.6500 },
+  // Tharaka-Nithi (3 stations)
+  { id: "ps-184", name: "Kathwana Primary School", ward: "Kathwana", constituency: "Tharaka", county: "Tharaka-Nithi", latitude: 0.0500, longitude: 38.0500 },
+  { id: "ps-185", name: "Chuka DEB Primary School", ward: "Chuka Town", constituency: "Chuka\/Igambang'ombe", county: "Tharaka-Nithi", latitude: -0.3333, longitude: 37.6500 },
+  { id: "ps-186", name: "Marimanti Primary School", ward: "Marimanti", constituency: "Tharaka", county: "Tharaka-Nithi", latitude: 0.0833, longitude: 38.0833 },
+  // Trans-Nzoia (4 stations)
+  { id: "ps-187", name: "Kitale Primary School", ward: "Kitale Town", constituency: "Saboti", county: "Trans-Nzoia", latitude: 1.0167, longitude: 35.0000 },
+  { id: "ps-188", name: "Kiminini DEB Primary School", ward: "Kiminini", constituency: "Kiminini", county: "Trans-Nzoia", latitude: 0.7667, longitude: 35.0333 },
+  { id: "ps-189", name: "Endebess DEB Primary School", ward: "Endebess", constituency: "Endebess", county: "Trans-Nzoia", latitude: 0.8833, longitude: 34.8333 },
+  { id: "ps-190", name: "Kwanza Primary School", ward: "Kwanza", constituency: "Kwanza", county: "Trans-Nzoia", latitude: 1.2000, longitude: 34.9167 },
+  // Turkana (3 stations)
+  { id: "ps-191", name: "Lodwar Primary School", ward: "Lodwar Township", constituency: "Turkana Central", county: "Turkana", latitude: 3.1167, longitude: 35.6000 },
+  { id: "ps-192", name: "Lokichoggio Primary School", ward: "Lokichoggio", constituency: "Turkana West", county: "Turkana", latitude: 4.2000, longitude: 34.3500 },
+  { id: "ps-193", name: "Kakuma Primary School", ward: "Kakuma", constituency: "Turkana West", county: "Turkana", latitude: 3.7167, longitude: 34.8500 },
+  // Uasin Gishu (5 stations)
+  { id: "ps-194", name: "Eldoret Primary School", ward: "Eldoret Town", constituency: "Turbo", county: "Uasin Gishu", latitude: 0.5167, longitude: 35.2833 },
+  { id: "ps-195", name: "Moiben DEB Primary School", ward: "Moiben", constituency: "Moiben", county: "Uasin Gishu", latitude: 0.7167, longitude: 35.4167 },
+  { id: "ps-196", name: "Burnt Forest DEB Primary School", ward: "Burnt Forest", constituency: "Ainabkoi", county: "Uasin Gishu", latitude: 0.2500, longitude: 35.4333 },
+  { id: "ps-197", name: "Chepkoilel University Grounds", ward: "Chepkoilel", constituency: "Turbo", county: "Uasin Gishu", latitude: 0.5833, longitude: 35.3500 },
+  { id: "ps-198", name: "Soy Primary School", ward: "Soy", constituency: "Soy", county: "Uasin Gishu", latitude: 0.6167, longitude: 35.2333 },
+  // Vihiga (4 stations)
+  { id: "ps-199", name: "Vihiga DEB Primary School", ward: "Vihiga Town", constituency: "Vihiga", county: "Vihiga", latitude: 0.0500, longitude: 34.7167 },
+  { id: "ps-200", name: "Luanda DEB Primary School", ward: "Luanda", constituency: "Luanda", county: "Vihiga", latitude: 0.0333, longitude: 34.6333 },
+  { id: "ps-201", name: "Hamisi DEB Primary School", ward: "Hamisi", constituency: "Hamisi", county: "Vihiga", latitude: 0.1000, longitude: 34.7333 },
+  { id: "ps-202", name: "Emuhaya Primary School", ward: "Emuhaya", constituency: "Emuhaya", county: "Vihiga", latitude: -0.0333, longitude: 34.6000 },
+  // Wajir (4 stations)
+  { id: "ps-203", name: "Wajir Primary School", ward: "Wajir Town", constituency: "Wajir East", county: "Wajir", latitude: 1.7500, longitude: 40.0667 },
+  { id: "ps-204", name: "Habaswein Primary School", ward: "Habaswein", constituency: "Wajir South", county: "Wajir", latitude: 1.0833, longitude: 39.9833 },
+  { id: "ps-205", name: "Buna Primary School", ward: "Buna", constituency: "Wajir North", county: "Wajir", latitude: 2.6333, longitude: 39.6167 },
+  { id: "ps-206", name: "Tarbaj Primary School", ward: "Tarbaj", constituency: "Wajir West", county: "Wajir", latitude: 1.8833, longitude: 39.9333 },
+  // West Pokot (4 stations)
+  { id: "ps-207", name: "Kapenguria Primary School", ward: "Kapenguria Town", constituency: "Kapenguria", county: "West Pokot", latitude: 1.2333, longitude: 35.1167 },
+  { id: "ps-208", name: "Chepareria Primary School", ward: "Chepareria", constituency: "Kacheliba", county: "West Pokot", latitude: 1.3833, longitude: 35.1667 },
+  { id: "ps-209", name: "Sigor Primary School", ward: "Sigor", constituency: "Sigor", county: "West Pokot", latitude: 1.3667, longitude: 35.2000 },
+  { id: "ps-210", name: "Ortum Primary School", ward: "Ortum", constituency: "Pokot South", county: "West Pokot", latitude: 1.5000, longitude: 35.2500 },
+];
