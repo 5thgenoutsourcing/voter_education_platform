@@ -30,8 +30,25 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
-.env*
+# env files
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Claude / AI assistant config
+.claude/
+
+# OpenCode config
+.kiro/
+.opencode/
+
+# Auto-generated agent instructions
+AGENTS.md
+
+# Skills documentation (generated)
+skills/
 
 # vercel
 .vercel
