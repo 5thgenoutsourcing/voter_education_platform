@@ -1,0 +1,213 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  password      String?
+  name          String?
+  phone         String?
+  idNumber      String?
+  county        String?
+  constituency  String?
+  ward          String?
+  avatarUrl     String?
+  emailVerified Boolean   @default(false)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  sessions      Session[]
+  accounts      Account[]
+  chatSessions  ChatSession[]
+  badges        UserBadge[]
+  quizAttempts  QuizAttempt[]
+  reports       IncidentReport[]
+  preferences   UserPreferences?
+  mtaaniPosts   MtaaniPost[]
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  token     String   @unique
+  expiresAt DateTime
+  ipAddress String?
+  userAgent String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Account {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accountId  String
+  providerId String
+  password   String?
+  accessToken String?
+  refreshToken String?
+  expiresAt  DateTime?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@unique([providerId, accountId])
+}
+
+model Verification {
+  id        String   @id @default(cuid())
+  identifier String
+  value     String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+}
+
+model ChatSession {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String?
+  messages  Json     @default("[]")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model UserBadge {
+  id       String   @id @default(cuid())
+  userId   String
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  badgeId  String
+  name     String
+  icon     String
+  earnedAt DateTime @default(now())
+
+  @@unique([userId, badgeId])
+}
+
+model QuizAttempt {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  quizId    String
+  score     Int
+  total     Int
+  answers   Json
+  createdAt DateTime @default(now())
+}
+
+model IncidentReport {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type        String
+  description String
+  location    String?
+  latitude    Float?
+  longitude   Float?
+  status      String   @default("pending")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model UserPreferences {
+  id                String  @id @default(cuid())
+  userId            String  @unique
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  language          String  @default("en")
+  darkMode          Boolean @default(true)
+  smsReminders      Boolean @default(false)
+  whatsappReminders Boolean @default(false)
+  fontSize          String  @default("medium")
+}
+
+model Party {
+  id             String      @id
+  name           String
+  slug           String      @unique
+  slogan         String?
+  logoUrl        String?
+  founded        String?
+  description    String?
+  verified       Boolean     @default(false)
+  candidateCount Int         @default(0)
+  followerCount  Int         @default(0)
+  candidates     Candidate[]
+}
+
+model Candidate {
+  id           String  @id
+  name         String
+  slug         String  @unique
+  position     String
+  partyId      String?
+  party        Party?  @relation(fields: [partyId], references: [id])
+  county       String?
+  constituency String?
+  ward         String?
+  photoUrl     String?
+  bio          String?
+  manifesto    String?
+  verified     Boolean @default(false)
+}
+
+model PollingStation {
+  id           String  @id
+  name         String
+  ward         String
+  constituency String
+  county       String
+  latitude     Float?
+  longitude    Float?
+}
+
+model County {
+  id               String @id
+  name             String
+  slug             String @unique
+  capital          String?
+  population       Int?
+  registeredVoters Int?
+  area             Float?
+  governor         String?
+  senator          String?
+  womenRep         String?
+}
+
+model ElectionEvent {
+  id          String   @id @default(cuid())
+  title       String
+  description String
+  date        DateTime
+  type        String
+  location    String?
+  county      String?
+  createdAt   DateTime @default(now())
+}
+
+model VolunteerOpportunity {
+  id           String   @id @default(cuid())
+  title        String
+  description  String
+  organization String
+  location     String
+  county       String
+  date         DateTime?
+  url          String?
+  createdAt    DateTime @default(now())
+}
+
+model MtaaniPost {
+  id           String   @id @default(cuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  content      String
+  ward         String
+  constituency String
+  county       String
+  createdAt    DateTime @default(now())
+}
