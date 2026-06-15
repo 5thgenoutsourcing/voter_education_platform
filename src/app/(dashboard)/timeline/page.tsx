@@ -6,7 +6,6 @@ import {
   Clock,
   MapPin,
   Filter,
-  ChevronDown,
 } from "lucide-react";
 import { timeline as timelineData } from "@/lib/data/election-timeline";
 import { cn } from "@/lib/utils";
@@ -159,10 +158,7 @@ function TimelineEvent({
       initial={{ opacity: 0, x: isLeft ? -32 : 32 }}
       animate={isInView ? { opacity: 1, x: 0 } : {}}
       transition={{ duration: 0.5, delay: index * 0.05 }}
-      className={cn(
-        "relative w-full lg:w-[calc(50%-2rem)]",
-        isLeft ? "lg:pr-8 lg:text-right" : "lg:pl-8"
-      )}
+      className="w-full"
     >
       <div
         className={cn(
@@ -171,14 +167,13 @@ function TimelineEvent({
           "hover:border-white/[0.15]"
         )}
         style={{
-          borderLeftWidth: isLeft ? undefined : "4px",
-          borderRightWidth: isLeft ? "4px" : undefined,
-          borderLeftColor: isLeft ? undefined : config.color,
+          borderLeftWidth: !isLeft ? "3px" : undefined,
+          borderRightWidth: isLeft ? "3px" : undefined,
+          borderLeftColor: !isLeft ? config.color : undefined,
           borderRightColor: isLeft ? config.color : undefined,
         }}
       >
         <div className="flex items-center gap-2 mb-2 flex-wrap">
-          {!isLeft && <div className="hidden lg:block" />}
           <span
             className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full"
             style={{
@@ -293,38 +288,47 @@ export default function TimelinePage() {
         {/* Center line (desktop only) */}
         <div className="hidden lg:block absolute left-1/2 top-0 bottom-0 w-px bg-gradient-to-b from-[#C8A951]/20 via-[#C8A951]/10 to-transparent" />
 
-        <div className="space-y-8 lg:space-y-12">
-          {filteredEvents.map((event, i) => (
-            <div
-              key={event.id}
-              className="lg:flex lg:items-start lg:gap-0"
-            >
-              <TimelineEvent
-                event={event}
-                index={i}
-                isLeft={i % 2 === 0}
-              />
+        <div className="space-y-6 lg:space-y-0">
+          {filteredEvents.map((event, i) => {
+            const isLeft = i % 2 === 0;
+            return (
+              <div
+                key={event.id}
+                className={cn(
+                  "lg:flex lg:items-start",
+                  isLeft ? "lg:flex-row" : "lg:flex-row-reverse",
+                  !isLeft && "lg:mt-[-2rem]"
+                )}
+              >
+                {/* Content */}
+                <div className="lg:w-[calc(50%-2rem)]">
+                  <TimelineEvent event={event} index={i} isLeft={isLeft} />
+                </div>
 
-              {/* Center dot (desktop only) */}
-              <div className="hidden lg:flex w-16 shrink-0 justify-center pt-5">
-                <div
-                  className="w-4 h-4 rounded-full border-2 relative z-10"
-                  style={{
-                    backgroundColor: typeConfig[event.type]?.bg ?? "transparent",
-                    borderColor:
-                      typeConfig[event.type]?.color ?? "#C8A951",
-                  }}
-                />
+                {/* Center dot + connector */}
+                <div className="hidden lg:flex w-16 shrink-0 justify-center relative">
+                  <div
+                    className="absolute top-0 bottom-0 w-px"
+                    style={{
+                      backgroundColor: typeConfig[event.type]?.color
+                        ? `${typeConfig[event.type].color}20`
+                        : "#C8A95120",
+                    }}
+                  />
+                  <div
+                    className="w-3.5 h-3.5 rounded-full border-2 relative z-10 mt-5"
+                    style={{
+                      backgroundColor: typeConfig[event.type]?.bg ?? "transparent",
+                      borderColor: typeConfig[event.type]?.color ?? "#C8A951",
+                    }}
+                  />
+                </div>
+
+                {/* Spacer for opposite side */}
+                <div className="hidden lg:block lg:w-[calc(50%-2rem)]" />
               </div>
-
-              {/* Spacer for alternating sides */}
-              {i % 2 === 0 ? (
-                <div className="hidden lg:block flex-1" />
-              ) : (
-                <div className="hidden lg:block flex-1" />
-              )}
-            </div>
-          ))}
+            );
+          })}
         </div>
 
         {filteredEvents.length === 0 && (
@@ -332,15 +336,6 @@ export default function TimelinePage() {
             <p className="text-white/40">
               No events match the selected filters.
             </p>
-          </div>
-        )}
-      </div>
-
-      {/* Mobile continuous timeline */}
-      <div className="lg:hidden">
-        {filteredEvents.length > 0 && (
-          <div className="text-center pt-4">
-            <ChevronDown className="h-5 w-5 text-white/20 mx-auto animate-bounce" />
           </div>
         )}
       </div>
