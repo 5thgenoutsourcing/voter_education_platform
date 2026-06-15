@@ -203,12 +203,12 @@ export default function HeroSection() {
 
       <div className="absolute bottom-0 left-0 right-0 h-40 bg-gradient-to-t from-[#0a0a0f] to-transparent pointer-events-none" />
 
-      <div className="relative z-10 max-w-5xl mx-auto px-6 text-center">
+      <div className="relative z-10 max-w-5xl mx-auto px-6 text-center pt-20 sm:pt-28">
         <motion.p
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.1 }}
-          className="text-sm font-medium text-[#C8A951] uppercase tracking-[0.2em] mb-6"
+          className="text-xs font-medium text-[#C8A951] uppercase tracking-[0.2em] mb-4"
         >
           Kenya&apos;s 2027 General Election
         </motion.p>
@@ -217,7 +217,7 @@ export default function HeroSection() {
           initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, delay: 0.2 }}
-          className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold leading-tight tracking-tight text-white mb-6"
+          className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold leading-tight tracking-tight text-white mb-6"
         >
           Understand Your Vote.{" "}
           <span className="text-[#C8A951]">Shape Kenya&apos;s Future.</span>
