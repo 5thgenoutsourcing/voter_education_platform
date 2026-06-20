@@ -5,10 +5,13 @@ import { motion, AnimatePresence } from "motion/react";
 import { Search, MapPin, Users, Vote, Building2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { cn, formatNumber } from "@/lib/utils";
-import { counties } from "@/lib/data/counties";
 import type { CountyData } from "@/types";
 
-export default function CountyGrid() {
+interface CountyGridProps {
+  counties: CountyData[];
+}
+
+export default function CountyGrid({ counties }: CountyGridProps) {
   const router = useRouter();
   const [search, setSearch] = useState("");
 
@@ -21,7 +24,7 @@ export default function CountyGrid() {
         c.capital?.toLowerCase().includes(q) ||
         c.governor?.toLowerCase().includes(q)
     );
-  }, [search]);
+  }, [search, counties]);
 
   return (
     <div className="space-y-6">

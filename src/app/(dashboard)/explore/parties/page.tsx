@@ -1,32 +1,50 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { motion } from "motion/react";
-import { Search, Flag, BadgeCheck } from "lucide-react";
+import { Search, Flag, BadgeCheck, AlertTriangle, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import PartyCard from "@/components/explore/PartyCard";
-import { parties } from "@/lib/data/parties";
+import type { PartyData } from "@/types";
 
 export default function PartiesPage() {
   const [search, setSearch] = useState("");
   const [verifiedOnly, setVerifiedOnly] = useState(false);
+  const [parties, setParties] = useState<PartyData[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    const fetchParties = async () => {
+      setLoading(true);
+      setError(null);
+      try {
+        const params = new URLSearchParams();
+        if (search) params.set("search", search);
+        const res = await fetch(`/api/data/parties?${params}`);
+        if (!res.ok) throw new Error("Failed to fetch parties");
+        const data: PartyData[] = await res.json();
+        if (!cancelled) setParties(data);
+      } catch (err) {
+        if (!cancelled) {
+          setError(err instanceof Error ? err.message : "Failed to load parties");
+        }
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    };
+    fetchParties();
+    return () => { cancelled = true; };
+  }, [search]);
 
   const filteredParties = useMemo(() => {
     let results = parties;
-    if (search) {
-      const q = search.toLowerCase();
-      results = results.filter(
-        (p) =>
-          p.name.toLowerCase().includes(q) ||
-          (p.slogan && p.slogan.toLowerCase().includes(q)) ||
-          p.slug.toLowerCase().includes(q)
-      );
-    }
     if (verifiedOnly) {
       results = results.filter((p) => p.verified);
     }
     return results;
-  }, [search, verifiedOnly]);
+  }, [parties, verifiedOnly]);
 
   return (
     <div className="space-y-8">
@@ -74,36 +92,57 @@ export default function PartiesPage() {
         </div>
       </div>
 
-      <p className="text-white/30 text-sm">
-        Showing {filteredParties.length} of {parties.length} parties
-      </p>
-
-      {filteredParties.length === 0 ? (
+      {error ? (
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           className={cn(
             "p-12 text-center rounded-2xl",
-            "backdrop-blur-2xl bg-white/[0.03] border border-white/[0.08]"
+            "backdrop-blur-2xl bg-red-500/5 border border-red-500/10"
           )}
         >
-          <Flag className="w-14 h-14 text-white/10 mx-auto mb-4" />
-          <h3 className="text-lg font-semibold text-white/60 mb-2">No parties found</h3>
-          <p className="text-white/30 text-sm">Try adjusting your search or filter criteria.</p>
+          <AlertTriangle className="w-14 h-14 text-red-400/40 mx-auto mb-4" />
+          <h3 className="text-lg font-semibold text-red-300/60 mb-2">Failed to load parties</h3>
+          <p className="text-white/30 text-sm">{error}</p>
         </motion.div>
-      ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {filteredParties.map((party, index) => (
-            <motion.div
-              key={party.id}
-              initial={{ opacity: 0, y: 15 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: index * 0.03 }}
-            >
-              <PartyCard party={party} />
-            </motion.div>
-          ))}
+      ) : loading ? (
+        <div className="flex items-center justify-center py-20">
+          <Loader2 className="w-8 h-8 text-[#C8A951] animate-spin" />
         </div>
+      ) : (
+        <>
+          <p className="text-white/30 text-sm">
+            Showing {filteredParties.length} of {parties.length} parties
+          </p>
+
+          {filteredParties.length === 0 ? (
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              className={cn(
+                "p-12 text-center rounded-2xl",
+                "backdrop-blur-2xl bg-white/[0.03] border border-white/[0.08]"
+              )}
+            >
+              <Flag className="w-14 h-14 text-white/10 mx-auto mb-4" />
+              <h3 className="text-lg font-semibold text-white/60 mb-2">No parties found</h3>
+              <p className="text-white/30 text-sm">Try adjusting your search or filter criteria.</p>
+            </motion.div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {filteredParties.map((party, index) => (
+                <motion.div
+                  key={party.id}
+                  initial={{ opacity: 0, y: 15 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: index * 0.03 }}
+                >
+                  <PartyCard party={party} />
+                </motion.div>
+              ))}
+            </div>
+          )}
+        </>
       )}
     </div>
   );

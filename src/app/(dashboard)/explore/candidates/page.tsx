@@ -1,37 +1,25 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useEffect } from "react";
 import { motion } from "motion/react";
-import { Search, ArrowLeftRight, Loader2 } from "lucide-react";
+import { Search, ArrowLeftRight, AlertTriangle } from "lucide-react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
 import { cn } from "@/lib/utils";
 import CandidateCard from "@/components/explore/CandidateCard";
 import { counties } from "@/lib/data/counties";
 import type { CandidateData } from "@/types";
 
-const mockCandidates: CandidateData[] = [
-  { id: "c-001", name: "Dr. William Ruto", slug: "william-ruto", position: "President", partyId: "uda", party: { id: "uda", name: "United Democratic Alliance", slug: "uda", candidateCount: 4850, followerCount: 3420000, verified: true }, county: "Uasin Gishu", verified: true, bio: "Fifth President of Kenya, championing the Bottom-Up Economic Transformation Agenda (BETA).", manifesto: "Bottom-Up Economic Transformation Agenda — focusing on agriculture, MSMEs, housing, healthcare, and digital economy." },
-  { id: "c-002", name: "Raila Odinga", slug: "raila-odinga", position: "President", partyId: "odm", party: { id: "odm", name: "Orange Democratic Movement", slug: "odm", candidateCount: 5100, followerCount: 2890000, verified: true }, county: "Kisumu", verified: true, bio: "Former Prime Minister of Kenya and veteran opposition leader. AU High Representative for Infrastructure.", manifesto: "Azimio La Umoja — One Kenya Coalition: economic justice, social protection, anti-corruption, and constitutional reforms." },
-  { id: "c-003", name: "Johnson Sakaja", slug: "johnson-sakaja", position: "Governor", partyId: "uda", party: { id: "uda", name: "United Democratic Alliance", slug: "uda", candidateCount: 4850, followerCount: 3420000, verified: true }, county: "Nairobi City", verified: true, bio: "Current Governor of Nairobi City County. Former Senator for Nairobi.", manifesto: "Making Nairobi a city of order, dignity, and opportunity through structured governance." },
-  { id: "c-004", name: "Gladys Wanga", slug: "gladys-wanga", position: "Governor", partyId: "odm", party: { id: "odm", name: "Orange Democratic Movement", slug: "odm", candidateCount: 5100, followerCount: 2890000, verified: true }, county: "Homa Bay", verified: true, bio: "Governor of Homa Bay County. Former Women Representative for Homa Bay.", manifesto: "Transforming Homa Bay through agribusiness, infrastructure, and youth empowerment." },
-  { id: "c-005", name: "Edwin Sifuna", slug: "edwin-sifuna", position: "Senator", partyId: "odm", party: { id: "odm", name: "Orange Democratic Movement", slug: "odm", candidateCount: 5100, followerCount: 2890000, verified: true }, county: "Nairobi City", verified: true, bio: "Senator for Nairobi City County and ODM Secretary-General." },
-  { id: "c-006", name: "Susan Kihika", slug: "susan-kihika", position: "Governor", partyId: "uda", party: { id: "uda", name: "United Democratic Alliance", slug: "uda", candidateCount: 4850, followerCount: 3420000, verified: true }, county: "Nakuru", verified: true, bio: "Governor of Nakuru County. Former Senator for Nakuru." },
-  { id: "c-007", name: "Esther Passaris", slug: "esther-passaris", position: "Women Representative", partyId: "odm", party: { id: "odm", name: "Orange Democratic Movement", slug: "odm", candidateCount: 5100, followerCount: 2890000, verified: true }, county: "Nairobi City", verified: true, bio: "Women Representative for Nairobi City County. Social entrepreneur and activist." },
-  { id: "c-008", name: "Anne Waiguru", slug: "anne-waiguru", position: "Governor", partyId: "uda", party: { id: "uda", name: "United Democratic Alliance", slug: "uda", candidateCount: 4850, followerCount: 3420000, verified: true }, county: "Kirinyaga", verified: true, bio: "Governor of Kirinyaga County. Former Cabinet Secretary for Devolution." },
-  { id: "c-009", name: "Anyang' Nyong'o", slug: "anyang-nyongo", position: "Governor", partyId: "odm", party: { id: "odm", name: "Orange Democratic Movement", slug: "odm", candidateCount: 5100, followerCount: 2890000, verified: true }, county: "Kisumu", verified: true, bio: "Governor of Kisumu County. Former Senator and Minister. Academic and author." },
-  { id: "c-010", name: "Wavinya Ndeti", slug: "wavinya-ndeti", position: "Governor", partyId: "wiper", party: { id: "wiper", name: "Wiper Democratic Movement", slug: "wiper", candidateCount: 1800, followerCount: 1240000, verified: true }, county: "Machakos", verified: true, bio: "Governor of Machakos County. Former MP and Assistant Minister." },
-  { id: "c-011", name: "Kanini Kega", slug: "kanini-kega", position: "Member of Parliament", partyId: "jubilee", party: { id: "jubilee", name: "Jubilee Party", slug: "jubilee", candidateCount: 3200, followerCount: 1870000, verified: true }, county: "Nyeri", constituency: "Kieni", verified: true },
-  { id: "c-012", name: "Kimani Ichung'wah", slug: "kimani-ichungwah", position: "Member of Parliament", partyId: "uda", party: { id: "uda", name: "United Democratic Alliance", slug: "uda", candidateCount: 4850, followerCount: 3420000, verified: true }, county: "Kiambu", constituency: "Kikuyu", verified: true, bio: "MP for Kikuyu and Leader of Majority in the National Assembly." },
-  { id: "c-013", name: "Sabina Chege", slug: "sabina-chege", position: "Member of Parliament", partyId: "jubilee", party: { id: "jubilee", name: "Jubilee Party", slug: "jubilee", candidateCount: 3200, followerCount: 1870000, verified: true }, county: "Murang'a", constituency: "Women Rep", verified: true },
-  { id: "c-014", name: "Cecily Mbarire", slug: "cecily-mbarire", position: "Governor", partyId: "uda", party: { id: "uda", name: "United Democratic Alliance", slug: "uda", candidateCount: 4850, followerCount: 3420000, verified: true }, county: "Embu", verified: true, bio: "Governor of Embu County. Former Nominated Senator." },
-  { id: "c-015", name: "Okiya Omtatah", slug: "okiya-omtatah", position: "Senator", partyId: "nopeu", party: { id: "nopeu", name: "National Ordinary People Empowerment Union", slug: "nopeu", candidateCount: 85, followerCount: 61000, verified: true }, county: "Busia", verified: true, bio: "Senator for Busia County. Renowned rights activist and public interest litigator." },
-  { id: "c-016", name: "Millicent Omanga", slug: "millicent-omanga", position: "Women Representative", partyId: "uda", party: { id: "uda", name: "United Democratic Alliance", slug: "uda", candidateCount: 4850, followerCount: 3420000, verified: true }, county: "Nairobi City", verified: true },
-];
-
 const positions = ["All Positions", "President", "Governor", "Senator", "Women Representative", "Member of Parliament", "Member of County Assembly"];
 
 const partyFilters = ["All Parties", "UDA", "ODM", "Jubilee", "Wiper", "FORD-Kenya", "Independent"];
+
+const partySlugMap: Record<string, string> = {
+  UDA: "uda",
+  ODM: "odm",
+  Jubilee: "jubilee",
+  Wiper: "wiper",
+  "FORD-Kenya": "ford-kenya",
+};
 
 export default function CandidatesPage() {
   const router = useRouter();
@@ -40,34 +28,45 @@ export default function CandidatesPage() {
   const [countyFilter, setCountyFilter] = useState("All Counties");
   const [partyFilter, setPartyFilter] = useState("All Parties");
   const [selectedForCompare, setSelectedForCompare] = useState<string[]>([]);
-  const [loading] = useState(false);
+  const [candidates, setCandidates] = useState<CandidateData[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  const filteredCandidates = useMemo(() => {
-    let results = mockCandidates;
-    if (search) {
-      const q = search.toLowerCase();
-      results = results.filter(
-        (c) =>
-          c.name.toLowerCase().includes(q) ||
-          c.position.toLowerCase().includes(q) ||
-          c.party?.name.toLowerCase().includes(q) ||
-          c.county?.toLowerCase().includes(q)
-      );
-    }
-    if (positionFilter !== "All Positions") {
-      results = results.filter((c) => c.position === positionFilter);
-    }
-    if (countyFilter !== "All Counties") {
-      results = results.filter((c) => c.county === countyFilter);
-    }
-    if (partyFilter !== "All Parties") {
-      if (partyFilter === "Independent") {
-        results = results.filter((c) => !c.party);
-      } else {
-        results = results.filter((c) => c.party?.name === partyFilter);
+  useEffect(() => {
+    let cancelled = false;
+    const fetchCandidates = async () => {
+      setLoading(true);
+      setError(null);
+      try {
+        const params = new URLSearchParams();
+        if (search) params.set("search", search);
+        if (positionFilter !== "All Positions") params.set("position", positionFilter);
+        if (countyFilter !== "All Counties") params.set("county", countyFilter);
+        if (partyFilter !== "All Parties" && partyFilter !== "Independent") {
+          params.set("party", partySlugMap[partyFilter] || partyFilter.toLowerCase());
+        }
+
+        const res = await fetch(`/api/data/candidates?${params}`);
+        if (!res.ok) throw new Error("Failed to fetch candidates");
+        const data: CandidateData[] = await res.json();
+
+        if (!cancelled) {
+          let results = data;
+          if (partyFilter === "Independent") {
+            results = results.filter((c) => !c.party);
+          }
+          setCandidates(results);
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setError(err instanceof Error ? err.message : "Failed to load candidates");
+        }
+      } finally {
+        if (!cancelled) setLoading(false);
       }
-    }
-    return results;
+    };
+    fetchCandidates();
+    return () => { cancelled = true; };
   }, [search, positionFilter, countyFilter, partyFilter]);
 
   const toggleCompare = (candidate: CandidateData) => {
@@ -177,7 +176,20 @@ export default function CandidatesPage() {
         </div>
       </div>
 
-      {loading ? (
+      {error ? (
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className={cn(
+            "p-12 text-center rounded-2xl",
+            "backdrop-blur-2xl bg-red-500/5 border border-red-500/10"
+          )}
+        >
+          <AlertTriangle className="w-14 h-14 text-red-400/40 mx-auto mb-4" />
+          <h3 className="text-lg font-semibold text-red-300/60 mb-2">Failed to load candidates</h3>
+          <p className="text-white/30 text-sm">{error}</p>
+        </motion.div>
+      ) : loading ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {[1, 2, 3, 4, 5, 6].map((i) => (
             <div
@@ -198,7 +210,7 @@ export default function CandidatesPage() {
             </div>
           ))}
         </div>
-      ) : filteredCandidates.length === 0 ? (
+      ) : candidates.length === 0 ? (
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -214,10 +226,10 @@ export default function CandidatesPage() {
       ) : (
         <>
           <p className="text-white/30 text-sm">
-            Showing {filteredCandidates.length} candidate{filteredCandidates.length !== 1 ? "s" : ""}
+            Showing {candidates.length} candidate{candidates.length !== 1 ? "s" : ""}
           </p>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {filteredCandidates.map((candidate) => (
+            {candidates.map((candidate) => (
               <CandidateCard
                 key={candidate.id}
                 candidate={candidate}

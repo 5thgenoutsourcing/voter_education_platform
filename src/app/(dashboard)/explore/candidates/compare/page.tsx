@@ -1,31 +1,46 @@
 "use client";
 
-import { useMemo } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useSearchParams } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, AlertTriangle, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import CompareTool from "@/components/explore/CompareTool";
 import type { CandidateData } from "@/types";
 
-const mockCandidates: CandidateData[] = [
-  { id: "c-001", name: "Dr. William Ruto", slug: "william-ruto", position: "President", partyId: "uda", party: { id: "uda", name: "United Democratic Alliance", slug: "uda", candidateCount: 4850, followerCount: 3420000, verified: true }, county: "Uasin Gishu", verified: true, bio: "Fifth President of Kenya, championing the Bottom-Up Economic Transformation Agenda (BETA).", manifesto: "Bottom-Up Economic Transformation Agenda — focusing on agriculture, MSMEs, housing, healthcare, and digital economy." },
-  { id: "c-002", name: "Raila Odinga", slug: "raila-odinga", position: "President", partyId: "odm", party: { id: "odm", name: "Orange Democratic Movement", slug: "odm", candidateCount: 5100, followerCount: 2890000, verified: true }, county: "Kisumu", verified: true, bio: "Former Prime Minister of Kenya and veteran opposition leader.", manifesto: "Azimio La Umoja — One Kenya Coalition: economic justice, social protection, anti-corruption." },
-  { id: "c-003", name: "Johnson Sakaja", slug: "johnson-sakaja", position: "Governor", partyId: "uda", party: { id: "uda", name: "United Democratic Alliance", slug: "uda", candidateCount: 4850, followerCount: 3420000, verified: true }, county: "Nairobi City", verified: true, bio: "Current Governor of Nairobi City County.", manifesto: "Making Nairobi a city of order, dignity, and opportunity." },
-  { id: "c-005", name: "Edwin Sifuna", slug: "edwin-sifuna", position: "Senator", partyId: "odm", party: { id: "odm", name: "Orange Democratic Movement", slug: "odm", candidateCount: 5100, followerCount: 2890000, verified: true }, county: "Nairobi City", verified: true },
-  { id: "c-007", name: "Esther Passaris", slug: "esther-passaris", position: "Women Representative", partyId: "odm", party: { id: "odm", name: "Orange Democratic Movement", slug: "odm", candidateCount: 5100, followerCount: 2890000, verified: true }, county: "Nairobi City", verified: true },
-  { id: "c-012", name: "Kimani Ichung'wah", slug: "kimani-ichungwah", position: "Member of Parliament", partyId: "uda", party: { id: "uda", name: "United Democratic Alliance", slug: "uda", candidateCount: 4850, followerCount: 3420000, verified: true }, county: "Kiambu", constituency: "Kikuyu", verified: true },
-  { id: "c-015", name: "Okiya Omtatah", slug: "okiya-omtatah", position: "Senator", partyId: "nopeu", party: { id: "nopeu", name: "National Ordinary People Empowerment Union", slug: "nopeu", candidateCount: 85, followerCount: 61000, verified: true }, county: "Busia", verified: true },
-  { id: "c-004", name: "Gladys Wanga", slug: "gladys-wanga", position: "Governor", partyId: "odm", party: { id: "odm", name: "Orange Democratic Movement", slug: "odm", candidateCount: 5100, followerCount: 2890000, verified: true }, county: "Homa Bay", verified: true, bio: "Governor of Homa Bay County." },
-];
-
 export default function ComparePage() {
   const searchParams = useSearchParams();
-  const ids = searchParams.get("ids")?.split(",") || [];
+  const ids = useMemo(() => searchParams.get("ids")?.split(",") || [], [searchParams]);
+
+  const [candidates, setCandidates] = useState<CandidateData[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    const fetchCandidates = async () => {
+      setLoading(true);
+      setError(null);
+      try {
+        const res = await fetch("/api/data/candidates?limit=200");
+        if (!res.ok) throw new Error("Failed to fetch candidates");
+        const data: CandidateData[] = await res.json();
+        if (!cancelled) setCandidates(data);
+      } catch (err) {
+        if (!cancelled) {
+          setError(err instanceof Error ? err.message : "Failed to load candidates");
+        }
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    };
+    fetchCandidates();
+    return () => { cancelled = true; };
+  }, []);
 
   const preselected = useMemo(
-    () => mockCandidates.filter((c) => ids.includes(c.id)),
-    [ids]
+    () => candidates.filter((c) => ids.includes(c.id)),
+    [ids, candidates]
   );
 
   return (
@@ -46,7 +61,22 @@ export default function ComparePage() {
         </p>
       </div>
 
-      <CompareTool candidates={mockCandidates} preselected={preselected} />
+      {error ? (
+        <div className={cn(
+          "p-12 text-center rounded-2xl",
+          "backdrop-blur-2xl bg-red-500/5 border border-red-500/10"
+        )}>
+          <AlertTriangle className="w-14 h-14 text-red-400/40 mx-auto mb-4" />
+          <h3 className="text-lg font-semibold text-red-300/60 mb-2">Failed to load candidates</h3>
+          <p className="text-white/30 text-sm">{error}</p>
+        </div>
+      ) : loading ? (
+        <div className="flex items-center justify-center py-20">
+          <Loader2 className="w-8 h-8 text-[#C8A951] animate-spin" />
+        </div>
+      ) : (
+        <CompareTool candidates={candidates} preselected={preselected} />
+      )}
     </div>
   );
 }

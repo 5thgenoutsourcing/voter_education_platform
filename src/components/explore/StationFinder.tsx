@@ -2,62 +2,94 @@
 
 import { useState, useMemo, useEffect } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import { MapPin, Search, Filter, ChevronDown, MapPinHouse } from "lucide-react";
+import { MapPin, ChevronDown, MapPinHouse, AlertTriangle } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { pollingStations } from "@/lib/data/polling-stations";
-import { counties } from "@/lib/data/counties";
-import type { StationData } from "@/types";
+import type { StationData, CountyData } from "@/types";
+
+interface StationsResponse {
+  data: StationData[];
+  pagination: {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+    hasNext: boolean;
+    hasPrev: boolean;
+  };
+}
 
 export default function StationFinder() {
   const [search, setSearch] = useState("");
   const [selectedCounty, setSelectedCounty] = useState("");
   const [selectedConstituency, setSelectedConstituency] = useState("");
   const [selectedWard, setSelectedWard] = useState("");
-  const [loading, setLoading] = useState(false);
+
+  const [counties, setCounties] = useState<CountyData[]>([]);
+  const [stations, setStations] = useState<StationData[]>([]);
+  const [stationsLoading, setStationsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (selectedCounty) {
-      setLoading(true);
-      const timer = setTimeout(() => setLoading(false), 300);
-      return () => clearTimeout(timer);
-    }
-  }, [selectedCounty]);
+    let cancelled = false;
+    const fetchCounties = async () => {
+      try {
+        const res = await fetch("/api/data/counties");
+        if (!res.ok) throw new Error("Failed to fetch counties");
+        const data: CountyData[] = await res.json();
+        if (!cancelled) setCounties(data);
+      } catch (err) {
+        if (!cancelled) {
+          setError(err instanceof Error ? err.message : "Failed to load counties");
+        }
+      }
+    };
+    fetchCounties();
+    return () => { cancelled = true; };
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    const fetchStations = async () => {
+      setStationsLoading(true);
+      try {
+        const params = new URLSearchParams();
+        if (search) params.set("search", search);
+        if (selectedCounty) params.set("county", selectedCounty);
+        if (selectedConstituency) params.set("constituency", selectedConstituency);
+        if (selectedWard) params.set("ward", selectedWard);
+        params.set("limit", "200");
+
+        const res = await fetch(`/api/data/stations?${params}`);
+        if (!res.ok) throw new Error("Failed to fetch stations");
+        const json: StationsResponse = await res.json();
+        if (!cancelled) setStations(json.data);
+      } catch (err) {
+        if (!cancelled) {
+          setError(err instanceof Error ? err.message : "Failed to load stations");
+        }
+      } finally {
+        if (!cancelled) setStationsLoading(false);
+      }
+    };
+    fetchStations();
+    return () => { cancelled = true; };
+  }, [search, selectedCounty, selectedConstituency, selectedWard]);
 
   const constituencies = useMemo(() => {
     if (!selectedCounty) return [];
-    const countyStations = pollingStations.filter(
-      (s) => s.county === selectedCounty
+    const countyStations = stations.filter(
+      (s) => s.county?.toLowerCase() === selectedCounty.toLowerCase()
     );
     return [...new Set(countyStations.map((s) => s.constituency))].sort();
-  }, [selectedCounty]);
+  }, [selectedCounty, stations]);
 
   const wards = useMemo(() => {
     if (!selectedConstituency) return [];
-    const constituencyStations = pollingStations.filter(
-      (s) => s.constituency === selectedConstituency
+    const constituencyStations = stations.filter(
+      (s) => s.constituency?.toLowerCase() === selectedConstituency.toLowerCase()
     );
     return [...new Set(constituencyStations.map((s) => s.ward))].sort();
-  }, [selectedConstituency]);
-
-  const filteredStations = useMemo(() => {
-    let results = pollingStations;
-
-    if (search) {
-      const q = search.toLowerCase();
-      results = results.filter(
-        (s) =>
-          s.name.toLowerCase().includes(q) ||
-          s.ward.toLowerCase().includes(q) ||
-          s.constituency.toLowerCase().includes(q) ||
-          s.county.toLowerCase().includes(q)
-      );
-    }
-    if (selectedCounty) results = results.filter((s) => s.county === selectedCounty);
-    if (selectedConstituency) results = results.filter((s) => s.constituency === selectedConstituency);
-    if (selectedWard) results = results.filter((s) => s.ward === selectedWard);
-
-    return results;
-  }, [search, selectedCounty, selectedConstituency, selectedWard]);
+  }, [selectedConstituency, stations]);
 
   return (
     <div className="space-y-6">
@@ -161,7 +193,20 @@ export default function StationFinder() {
       </div>
 
       <div className="max-h-[600px] overflow-y-auto space-y-3 pr-2 custom-scrollbar">
-        {loading ? (
+        {error ? (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className={cn(
+              "p-12 text-center rounded-2xl",
+              "backdrop-blur-2xl bg-red-500/5 border border-red-500/10"
+            )}
+          >
+            <AlertTriangle className="w-16 h-16 text-red-400/40 mx-auto mb-4" />
+            <h3 className="text-lg font-semibold text-red-300/60 mb-2">Failed to load stations</h3>
+            <p className="text-white/30 text-sm">{error}</p>
+          </motion.div>
+        ) : stationsLoading ? (
           <div className="space-y-3">
             {[1, 2, 3, 4, 5].map((i) => (
               <div
@@ -177,7 +222,7 @@ export default function StationFinder() {
               </div>
             ))}
           </div>
-        ) : filteredStations.length === 0 ? (
+        ) : stations.length === 0 ? (
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -196,7 +241,7 @@ export default function StationFinder() {
           </motion.div>
         ) : (
           <AnimatePresence>
-            {filteredStations.map((station, index) => (
+            {stations.map((station, index) => (
               <motion.div
                 key={station.id}
                 initial={{ opacity: 0, y: 10 }}
