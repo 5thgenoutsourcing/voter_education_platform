@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { motion } from "motion/react";
 import {
   BookOpen,
@@ -7,358 +8,314 @@ import {
   MessageSquare,
   Flame,
   ArrowRight,
-  Bookmark,
-  Brain,
-  TrendingUp,
   Clock,
+  Loader2,
+  AlertCircle,
 } from "lucide-react";
 import Link from "next/link";
 import { useSession } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
 
-const statCards = [
-  {
-    label: "Quizzes Completed",
-    value: "12",
-    icon: BookOpen,
-    color: "#2A9D8F",
-  },
-  {
-    label: "Badges Earned",
-    value: "5",
-    icon: Award,
-    color: "#C8A951",
-  },
-  {
-    label: "Chat Sessions",
-    value: "24",
-    icon: MessageSquare,
-    color: "#D62828",
-  },
-  {
-    label: "Learning Streak",
-    value: "7 days",
-    icon: Flame,
-    color: "#E76F51",
-  },
-];
+interface DashboardStats {
+  quizCompleted: number;
+  badgesEarned: number;
+  chatSessions: number;
+  dailyStreak: number;
+  learningProgress: number;
+}
 
-const recentActivity = [
-  {
-    type: "quiz",
-    title: "Rights & Freedoms Quiz",
-    subtitle: "Scored 8/10 — 80%",
-    time: "2 hours ago",
-    color: "#2A9D8F",
-  },
-  {
-    type: "chat",
-    title: "Chat about Presidential candidates",
-    subtitle: "Asked about election thresholds",
-    time: "5 hours ago",
-    color: "#D62828",
-  },
-  {
-    type: "quiz",
-    title: "Devolution Basics Quiz",
-    subtitle: "Scored 9/10 — 90%",
-    time: "Yesterday",
-    color: "#006400",
-  },
-  {
-    type: "chat",
-    title: "Chat about polling stations",
-    subtitle: "Found polling station in Nairobi",
-    time: "2 days ago",
-    color: "#C8A951",
-  },
-];
+interface Activity {
+  id: string;
+  type: string;
+  quizId: string;
+  score: number;
+  total: number;
+  createdAt: string;
+  description: string;
+}
 
-const resumeLearning = [
-  {
-    title: "Continue: Electoral Positions",
-    description: "Learn about the 6 ballot papers you'll receive",
-    href: "/learn/positions",
-    progress: 60,
-    color: "#006400",
-  },
-  {
-    title: "Continue: Voting Process",
-    description: "Step-by-step guide to casting your ballot",
-    href: "/learn/process",
-    progress: 30,
-    color: "#D62828",
-  },
-];
-
-const recommendedNext = [
-  {
-    title: "Explore Candidates in Your County",
-    description: "See who's running for governor, senator, and more",
-    href: "/explore/candidates",
-    icon: TrendingUp,
-    color: "#C8A951",
-  },
-  {
-    title: "Take the Fake News Detector Challenge",
-    description: "Test your ability to spot election misinformation",
-    href: "/game/fake-news",
-    icon: Brain,
-    color: "#2A9D8F",
-  },
-];
-
-function ProgressRing({
-  percentage,
-  size = 120,
-  strokeWidth = 8,
-}: {
-  percentage: number;
-  size?: number;
-  strokeWidth?: number;
-}) {
-  const radius = (size - strokeWidth) / 2;
+function ProgressRing({ percentage }: { percentage: number }) {
+  const radius = 40;
   const circumference = 2 * Math.PI * radius;
   const offset = circumference - (percentage / 100) * circumference;
 
   return (
-    <div className="relative inline-flex items-center justify-center">
-      <svg width={size} height={size} className="-rotate-90">
+    <div className="relative w-28 h-28">
+      <svg className="w-full h-full -rotate-90" viewBox="0 0 100 100">
         <circle
-          cx={size / 2}
-          cy={size / 2}
+          cx="50"
+          cy="50"
           r={radius}
           fill="none"
           stroke="rgba(255,255,255,0.06)"
-          strokeWidth={strokeWidth}
+          strokeWidth="6"
         />
-        <motion.circle
-          cx={size / 2}
-          cy={size / 2}
+        <circle
+          cx="50"
+          cy="50"
           r={radius}
           fill="none"
           stroke="#C8A951"
-          strokeWidth={strokeWidth}
+          strokeWidth="6"
           strokeLinecap="round"
           strokeDasharray={circumference}
-          initial={{ strokeDashoffset: circumference }}
-          animate={{ strokeDashoffset: offset }}
-          transition={{ duration: 1.5, ease: "easeOut" }}
+          strokeDashoffset={offset}
+          className="transition-all duration-1000 ease-out"
         />
       </svg>
-      <div className="absolute flex flex-col items-center">
-        <span className="text-2xl font-bold text-white tabular-nums">
-          {Math.round(percentage)}%
-        </span>
-        <span className="text-[10px] text-white/40 uppercase tracking-wider">
-          Complete
-        </span>
+      <div className="absolute inset-0 flex items-center justify-center">
+        <span className="text-2xl font-bold text-white">{percentage}%</span>
       </div>
     </div>
   );
 }
 
+function StatCard({
+  label,
+  value,
+  icon: Icon,
+  color,
+}: {
+  label: string;
+  value: string | number;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  icon: any;
+  color: string;
+}) {
+  return (
+    <div
+      className={cn(
+        "p-4 rounded-xl",
+        "backdrop-blur-2xl bg-white/[0.03] border border-white/[0.08]"
+      )}
+    >
+      <div className="flex items-center gap-3 mb-3">
+        <div
+          className="h-9 w-9 rounded-lg flex items-center justify-center"
+          style={{ backgroundColor: `${color}15` }}
+        >
+          <Icon className="h-4 w-4" style={{ color }} />
+        </div>
+        <span className="text-white/40 text-xs uppercase tracking-wider">{label}</span>
+      </div>
+      <div className="text-2xl font-bold text-white tabular-nums">{value}</div>
+    </div>
+  );
+}
+
 export default function DashboardPage() {
-  const { data: session } = useSession();
+  const { data: session, isPending } = useSession();
+  const [stats, setStats] = useState<DashboardStats | null>(null);
+  const [activity, setActivity] = useState<Activity[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!session?.user) return;
+    async function fetchData() {
+      try {
+        setLoading(true);
+        const res = await fetch("/api/dashboard");
+        if (!res.ok) throw new Error("Failed to load dashboard");
+        const data = await res.json();
+        setStats(data.stats);
+        setActivity(data.recentActivity || []);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Failed to load dashboard");
+      } finally {
+        setLoading(false);
+      }
+    }
+    fetchData();
+  }, [session?.user]);
+
+  if (isPending) {
+    return (
+      <div className="flex items-center justify-center min-h-[60vh]">
+        <Loader2 className="h-6 w-6 text-[#C8A951] animate-spin" />
+      </div>
+    );
+  }
+
+  const name = session?.user?.name?.split(" ")[0] || "there";
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 16 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4 }}
-      className="max-w-6xl mx-auto space-y-8"
-    >
-      {/* Welcome */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-        <div>
-          <h2 className="text-2xl sm:text-3xl font-bold text-white">
-            Jambo, {session?.user?.name?.split(" ")[0] ?? "Learner"}!
-          </h2>
-          <p className="text-white/50 mt-1">
-            Continue your journey to becoming an informed voter
+    <div className="space-y-8">
+      <motion.div
+        initial={{ opacity: 0, y: 16 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4 }}
+      >
+        <h2 className="text-2xl sm:text-3xl font-bold text-white">
+          Jambo, {name} 👋
+        </h2>
+        <p className="text-white/50 mt-1">
+          {stats
+            ? `You've completed ${stats.quizCompleted} quiz${stats.quizCompleted !== 1 ? "zes" : ""} and earned ${stats.badgesEarned} badge${stats.badgesEarned !== 1 ? "s" : ""}. Keep learning!`
+            : "Welcome to your voter education dashboard. Start learning about your rights and the electoral process."}
+        </p>
+      </motion.div>
+
+      {error && (
+        <div className="flex items-center gap-2 p-4 rounded-xl bg-[#D62828]/10 border border-[#D62828]/20 text-[#D62828] text-sm">
+          <AlertCircle className="h-4 w-4 shrink-0" />
+          {error}
+        </div>
+      )}
+
+      {/* Stats Grid */}
+      {loading ? (
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          {[...Array(4)].map((_, i) => (
+            <div
+              key={i}
+              className="p-4 rounded-xl backdrop-blur-2xl bg-white/[0.03] border border-white/[0.08] animate-pulse"
+            >
+              <div className="h-4 w-20 bg-white/[0.06] rounded mb-3" />
+              <div className="h-7 w-12 bg-white/[0.06] rounded" />
+            </div>
+          ))}
+        </div>
+      ) : stats ? (
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <StatCard
+            label="Quizzes Completed"
+            value={stats.quizCompleted}
+            icon={BookOpen}
+            color="#2A9D8F"
+          />
+          <StatCard
+            label="Badges Earned"
+            value={stats.badgesEarned}
+            icon={Award}
+            color="#C8A951"
+          />
+          <StatCard
+            label="Chat Sessions"
+            value={stats.chatSessions}
+            icon={MessageSquare}
+            color="#1D3557"
+          />
+          <StatCard
+            label="Day Streak"
+            value={stats.dailyStreak}
+            icon={Flame}
+            color="#D62828"
+          />
+        </div>
+      ) : null}
+
+      <div className="grid lg:grid-cols-3 gap-6">
+        {/* Progress Ring */}
+        <div
+          className={cn(
+            "p-6 rounded-2xl flex flex-col items-center justify-center gap-4",
+            "backdrop-blur-2xl bg-white/[0.03] border border-white/[0.08]"
+          )}
+        >
+          <h3 className="text-white font-semibold text-sm">Learning Progress</h3>
+          {loading ? (
+            <div className="w-28 h-28 rounded-full bg-white/[0.03] animate-pulse" />
+          ) : (
+            <ProgressRing percentage={stats?.learningProgress ?? 0} />
+          )}
+          <p className="text-white/40 text-xs text-center">
+            {stats?.learningProgress ?? 0}% of the voter education curriculum completed
           </p>
         </div>
-        <ProgressRing percentage={42} size={100} strokeWidth={6} />
-      </div>
 
-      {/* Stats Row */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        {statCards.map((stat, i) => (
-          <motion.div
-            key={stat.label}
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: i * 0.08, duration: 0.4 }}
-            className={cn(
-              "p-5",
-              "backdrop-blur-2xl bg-white/[0.03] border border-white/[0.08] rounded-2xl shadow-2xl",
-              "hover:border-white/[0.15] transition-all duration-300"
-            )}
-          >
-            <div
-              className="w-10 h-10 rounded-xl flex items-center justify-center mb-3"
-              style={{ backgroundColor: `${stat.color}20`, color: stat.color }}
-            >
-              <stat.icon className="h-5 w-5" />
-            </div>
-            <div className="text-2xl font-bold text-white tabular-nums">
-              {stat.value}
-            </div>
-            <div className="text-xs text-white/40 mt-0.5">{stat.label}</div>
-          </motion.div>
-        ))}
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Continue Learning */}
-        <div className="lg:col-span-2 space-y-6">
-          <div>
-            <h3 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
-              <Bookmark className="h-5 w-5 text-[#C8A951]" />
-              Continue Learning
-            </h3>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {resumeLearning.map((item, i) => (
-                <Link
-                  key={item.title}
-                  href={item.href}
-                  className={cn(
-                    "group p-5 transition-all duration-300",
-                    "backdrop-blur-2xl bg-white/[0.03] border border-white/[0.08] rounded-2xl",
-                    "hover:border-white/[0.15] hover:bg-white/[0.05]"
-                  )}
-                >
-                  <h4 className="text-white font-semibold text-sm mb-1 group-hover:text-white/90">
-                    {item.title}
-                  </h4>
-                  <p className="text-white/40 text-xs mb-3">
-                    {item.description}
-                  </p>
-                  <div className="flex items-center gap-2">
-                    <div className="flex-1 h-1.5 rounded-full bg-white/[0.06] overflow-hidden">
-                      <motion.div
-                        className="h-full rounded-full"
-                        style={{ backgroundColor: item.color }}
-                        initial={{ width: 0 }}
-                        animate={{ width: `${item.progress}%` }}
-                        transition={{ duration: 1, delay: i * 0.2 }}
-                      />
-                    </div>
-                    <span className="text-xs text-white/30 tabular-nums">
-                      {item.progress}%
-                    </span>
-                  </div>
-                </Link>
+        {/* Recent Activity */}
+        <div
+          className={cn(
+            "p-6 rounded-2xl lg:col-span-2",
+            "backdrop-blur-2xl bg-white/[0.03] border border-white/[0.08]"
+          )}
+        >
+          <h3 className="text-white font-semibold text-sm mb-4">Recent Activity</h3>
+          {loading ? (
+            <div className="space-y-3">
+              {[...Array(3)].map((_, i) => (
+                <div key={i} className="h-12 bg-white/[0.03] rounded-lg animate-pulse" />
               ))}
             </div>
-          </div>
-
-          {/* Recent Activity */}
-          <div>
-            <h3 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
-              <Clock className="h-5 w-5 text-[#C8A951]" />
-              Your Recent Activity
-            </h3>
+          ) : activity.length === 0 ? (
+            <div className="text-center py-8">
+              <Clock className="h-8 w-8 text-white/20 mx-auto mb-2" />
+              <p className="text-white/40 text-sm">No activity yet.</p>
+              <p className="text-white/25 text-xs mt-1">
+                Complete quizzes, earn badges, and start learning!
+              </p>
+            </div>
+          ) : (
             <div className="space-y-3">
-              {recentActivity.map((activity, i) => (
-                <motion.div
-                  key={i}
-                  initial={{ opacity: 0, x: -12 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: i * 0.06, duration: 0.3 }}
-                  className={cn(
-                    "flex items-center gap-4 p-4 transition-all duration-300",
-                    "backdrop-blur-2xl bg-white/[0.03] border border-white/[0.08] rounded-2xl",
-                    "hover:border-white/[0.12]"
-                  )}
+              {activity.map((item) => (
+                <div
+                  key={item.id}
+                  className="flex items-center gap-3 p-3 rounded-lg bg-white/[0.02] border border-white/[0.04]"
                 >
-                  <div
-                    className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
-                    style={{
-                      backgroundColor: `${activity.color}20`,
-                      color: activity.color,
-                    }}
-                  >
-                    {activity.type === "quiz" ? (
-                      <BookOpen className="h-5 w-5" />
-                    ) : (
-                      <MessageSquare className="h-5 w-5" />
-                    )}
+                  <div className="h-8 w-8 rounded-full bg-[#C8A951]/10 flex items-center justify-center shrink-0">
+                    <BookOpen className="h-3.5 w-3.5 text-[#C8A951]" />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <h4 className="text-white font-medium text-sm">
-                      {activity.title}
-                    </h4>
-                    <p className="text-white/40 text-xs">{activity.subtitle}</p>
+                    <p className="text-white/70 text-sm truncate">{item.description}</p>
+                    <p className="text-white/30 text-xs">
+                      {new Date(item.createdAt).toLocaleDateString("en-KE", {
+                        month: "short",
+                        day: "numeric",
+                      })}
+                    </p>
                   </div>
-                  <span className="text-white/25 text-xs shrink-0">
-                    {activity.time}
+                  <span className="text-xs font-medium text-[#2A9D8F]">
+                    {item.score}/{item.total}
                   </span>
-                </motion.div>
+                </div>
               ))}
             </div>
-          </div>
-        </div>
-
-        {/* Recommended Next */}
-        <div className="space-y-6">
-          <div>
-            <h3 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
-              <Brain className="h-5 w-5 text-[#C8A951]" />
-              Recommended Next
-            </h3>
-            <div className="space-y-3">
-              {recommendedNext.map((item, i) => (
-                <Link
-                  key={item.title}
-                  href={item.href}
-                  className={cn(
-                    "group block p-5 transition-all duration-300",
-                    "backdrop-blur-2xl bg-white/[0.03] border border-white/[0.08] rounded-2xl",
-                    "hover:border-white/[0.15] hover:bg-white/[0.05]"
-                  )}
-                >
-                  <div
-                    className="w-10 h-10 rounded-xl flex items-center justify-center mb-3"
-                    style={{
-                      backgroundColor: `${item.color}20`,
-                      color: item.color,
-                    }}
-                  >
-                    <item.icon className="h-5 w-5" />
-                  </div>
-                  <h4 className="text-white font-semibold text-sm mb-1">
-                    {item.title}
-                  </h4>
-                  <p className="text-white/40 text-xs mb-3">
-                    {item.description}
-                  </p>
-                  <span className="inline-flex items-center gap-1 text-xs font-medium text-[#C8A951] group-hover:gap-2 transition-all">
-                    Start
-                    <ArrowRight className="h-3.5 w-3.5" />
-                  </span>
-                </Link>
-              ))}
-            </div>
-          </div>
-
-          {/* Learning tip */}
-          <div
-            className={cn(
-              "p-5",
-              "backdrop-blur-2xl bg-[#C8A951]/5 border border-[#C8A951]/10 rounded-2xl"
-            )}
-          >
-            <p className="text-xs text-[#C8A951] font-medium uppercase tracking-wider mb-2">
-              Did you know?
-            </p>
-            <p className="text-white/60 text-sm leading-relaxed">
-              Kenya uses 6 ballot papers in the general election. Practice with
-              our simulator to avoid common mistakes that can spoil your vote.
-            </p>
-          </div>
+          )}
         </div>
       </div>
-    </motion.div>
+
+      {/* Quick Actions */}
+      <div className="grid sm:grid-cols-2 gap-4">
+        <Link
+          href="/learn"
+          className={cn(
+            "group p-5 rounded-2xl flex items-center gap-4 transition-all duration-300",
+            "backdrop-blur-2xl bg-white/[0.03] border border-white/[0.08]",
+            "hover:border-white/[0.15] hover:bg-white/[0.05]"
+          )}
+        >
+          <div className="h-10 w-10 rounded-xl bg-[#006400]/20 flex items-center justify-center shrink-0">
+            <BookOpen className="h-5 w-5 text-[#006400]" />
+          </div>
+          <div className="flex-1">
+            <h4 className="text-white font-medium text-sm">Continue Learning</h4>
+            <p className="text-white/40 text-xs mt-0.5">
+              Explore your rights, positions, and the voting process
+            </p>
+          </div>
+          <ArrowRight className="h-4 w-4 text-white/20 group-hover:text-white/50 transition-colors" />
+        </Link>
+        <Link
+          href="/chat"
+          className={cn(
+            "group p-5 rounded-2xl flex items-center gap-4 transition-all duration-300",
+            "backdrop-blur-2xl bg-white/[0.03] border border-white/[0.08]",
+            "hover:border-white/[0.15] hover:bg-white/[0.05]"
+          )}
+        >
+          <div className="h-10 w-10 rounded-xl bg-[#2A9D8F]/20 flex items-center justify-center shrink-0">
+            <MessageSquare className="h-5 w-5 text-[#2A9D8F]" />
+          </div>
+          <div className="flex-1">
+            <h4 className="text-white font-medium text-sm">Ask Elimu</h4>
+            <p className="text-white/40 text-xs mt-0.5">
+              Chat with your AI voter education assistant
+            </p>
+          </div>
+          <ArrowRight className="h-4 w-4 text-white/20 group-hover:text-white/50 transition-colors" />
+        </Link>
+      </div>
+    </div>
   );
 }
