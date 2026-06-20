@@ -1,10 +1,17 @@
 import { PrismaClient } from "@prisma/client";
+import { PrismaNeon } from "@prisma/adapter-neon";
+import { Pool } from "@neondatabase/serverless";
 import { counties } from "../src/lib/data/counties";
 import { parties } from "../src/lib/data/parties";
 import { pollingStations } from "../src/lib/data/polling-stations";
 import { timeline } from "../src/lib/data/election-timeline";
 
-const prisma = new PrismaClient();
+const connectionString = process.env.DATABASE_URL;
+if (!connectionString) throw new Error("DATABASE_URL not set");
+
+const pool = new Pool({ connectionString });
+const adapter = new PrismaNeon({ connectionString });
+const prisma = new PrismaClient({ adapter });
 
 async function main() {
   console.log("Seeding database...");
@@ -66,68 +73,6 @@ async function main() {
     eventCount++;
   }
   console.log(`Seeded ${eventCount} election events`);
-
-  const volunteerOpportunities = [
-    {
-      title: "Voter Registration Drive — Nairobi",
-      description: "Help register new voters at IEBC registration centers across Nairobi County.",
-      organization: "IEBC",
-      location: "Various locations, Nairobi",
-      county: "Nairobi",
-      date: new Date("2026-08-15"),
-      url: "https://www.iebc.or.ke",
-    },
-    {
-      title: "Election Observer Training",
-      description: "Become a certified election observer. Training on polling station procedures and reporting.",
-      organization: "ELOG Kenya",
-      location: "Kenyatta International Convention Centre",
-      county: "Nairobi",
-      date: new Date("2027-01-20"),
-      url: "https://elog.or.ke",
-    },
-    {
-      title: "Civic Education Workshop — Mombasa",
-      description: "Workshop on voter rights and the electoral process for community leaders.",
-      organization: "Transparency International Kenya",
-      location: "Mombasa County Hall",
-      county: "Mombasa",
-      date: new Date("2026-11-10"),
-      url: "https://tikenya.org",
-    },
-    {
-      title: "Youth Voter Mobilization — Kisumu",
-      description: "Engage young voters and educate them on the importance of participation.",
-      organization: "Siasa Place",
-      location: "Kisumu Youth Centre",
-      county: "Kisumu",
-      date: new Date("2027-03-05"),
-      url: null,
-    },
-    {
-      title: "Polling Station Assistant",
-      description: "Volunteer as a polling station assistant on election day.",
-      organization: "IEBC",
-      location: "All Counties",
-      county: "All Counties",
-      date: new Date("2027-08-10"),
-      url: "https://www.iebc.or.ke",
-    },
-    {
-      title: "Peace Campaign — Nakuru",
-      description: "Join the peace campaign promoting non-violent elections in Nakuru County.",
-      organization: "National Cohesion and Integration Commission",
-      location: "Nakuru Town Hall",
-      county: "Nakuru",
-      date: new Date("2027-06-15"),
-      url: "https://www.ncic.go.ke",
-    },
-  ];
-
-  for (const opp of volunteerOpportunities) {
-    await prisma.volunteerOpportunity.create({ data: opp });
-  }
-  console.log(`Seeded ${volunteerOpportunities.length} volunteer opportunities`);
 
   console.log("Database seeding complete!");
 }
