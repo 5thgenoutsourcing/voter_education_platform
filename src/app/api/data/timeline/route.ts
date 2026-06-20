@@ -1,19 +1,21 @@
 import { NextRequest, NextResponse } from "next/server";
-import { timeline } from "@/lib/data/election-timeline";
+import { db } from "@/lib/db";
 
 export async function GET(request: NextRequest) {
   const { searchParams } = request.nextUrl;
   const type = searchParams.get("type")?.toLowerCase();
 
-  let data = timeline;
+  const events = await db.electionEvent.findMany({
+    where: type ? { type: { equals: type, mode: "insensitive" } } : undefined,
+    orderBy: { date: "asc" },
+  });
 
-  if (type) {
-    data = data.filter((e) => e.type.toLowerCase() === type);
+  if (events.length === 0) {
+    return NextResponse.json({
+      events: [],
+      message: "No election events found. Database may need seeding.",
+    });
   }
 
-  data.sort(
-    (a, b) => new Date(a.date).getTime() - new Date(b.date).getTime()
-  );
-
-  return NextResponse.json(data);
+  return NextResponse.json(events);
 }

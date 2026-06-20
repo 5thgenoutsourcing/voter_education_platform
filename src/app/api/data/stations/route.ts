@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { pollingStations } from "@/lib/data/polling-stations";
+import { db } from "@/lib/db";
 
 export async function GET(request: NextRequest) {
   const { searchParams } = request.nextUrl;
@@ -13,35 +13,47 @@ export async function GET(request: NextRequest) {
     Math.max(1, parseInt(searchParams.get("limit") || "50", 10))
   );
 
-  let filtered = pollingStations;
-
-  if (county) {
-    filtered = filtered.filter((s) => s.county.toLowerCase() === county);
-  }
-  if (constituency) {
-    filtered = filtered.filter(
-      (s) => s.constituency.toLowerCase() === constituency
-    );
-  }
-  if (ward) {
-    filtered = filtered.filter((s) => s.ward.toLowerCase() === ward);
-  }
+  const where: Record<string, unknown> = {};
+  if (county) where.county = { equals: county, mode: "insensitive" };
+  if (constituency) where.constituency = { equals: constituency, mode: "insensitive" };
+  if (ward) where.ward = { equals: ward, mode: "insensitive" };
   if (search) {
-    filtered = filtered.filter(
-      (s) =>
-        s.name.toLowerCase().includes(search) ||
-        s.ward.toLowerCase().includes(search) ||
-        s.constituency.toLowerCase().includes(search)
-    );
+    where.OR = [
+      { name: { contains: search, mode: "insensitive" } },
+      { ward: { contains: search, mode: "insensitive" } },
+      { constituency: { contains: search, mode: "insensitive" } },
+    ];
   }
 
-  const total = filtered.length;
+  const [total, stations] = await Promise.all([
+    db.pollingStation.count({ where }),
+    db.pollingStation.findMany({
+      where,
+      skip: (page - 1) * limit,
+      take: limit,
+      orderBy: { name: "asc" },
+    }),
+  ]);
+
   const totalPages = Math.ceil(total / limit);
-  const start = (page - 1) * limit;
-  const data = filtered.slice(start, start + limit);
+
+  if (stations.length === 0) {
+    return NextResponse.json({
+      data: stations,
+      pagination: {
+        page,
+        limit,
+        total,
+        totalPages,
+        hasNext: false,
+        hasPrev: page > 1,
+      },
+      message: "No polling stations found. Database may need seeding.",
+    });
+  }
 
   return NextResponse.json({
-    data,
+    data: stations,
     pagination: {
       page,
       limit,

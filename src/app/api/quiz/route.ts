@@ -3,6 +3,10 @@ import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { quizQuestions } from "@/lib/data/quiz-questions";
 
+// NOTE: Quiz questions are still served from the static file.
+// TODO: When a QuizQuestion model is added to the database,
+//       migrate the GET handler to query db.quizQuestion.findMany().
+
 export async function GET(request: NextRequest) {
   const { searchParams } = request.nextUrl;
   const category = searchParams.get("category")?.toLowerCase();
@@ -15,13 +19,6 @@ export async function GET(request: NextRequest) {
   const questions = data.map(({ correctIndex, ...rest }) => rest);
   return NextResponse.json(questions);
 }
-
-const submitSchema = {
-  quizId: "string",
-  score: "number",
-  total: "number",
-  answers: "object",
-};
 
 export async function POST(request: NextRequest) {
   try {
