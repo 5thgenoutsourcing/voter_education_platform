@@ -69,7 +69,7 @@ export default function CTASection() {
         >
           <Link
             href="/register"
-            className="group inline-flex items-center gap-2 px-10 py-4 rounded-xl bg-[#C8A951] hover:bg-[#d4b85a] text-[#0a0a0f] font-bold text-base transition-all duration-300 shadow-lg shadow-[#C8A951]/20 hover:shadow-[#C8A951]/30 hover:scale-[1.02]"
+            className="group inline-flex items-center gap-2 px-10 py-4 rounded-xl bg-[#C8A951] hover:bg-[#d4b85a] text-[#0a0a0f] font-bold text-base transition-all duration-300 shadow-lg shadow-[#C8A951]/20 hover:shadow-[#C8A951]/30 hover:scale-[1.02] w-full sm:w-auto"
           >
             <CheckCircle2 className="h-5 w-5" />
             Register Free
@@ -77,7 +77,7 @@ export default function CTASection() {
           <Link
             href="/chat"
             className={cn(
-              "group inline-flex items-center gap-2 px-10 py-4 rounded-xl",
+              "group inline-flex items-center gap-2 px-10 py-4 rounded-xl w-full sm:w-auto",
               "backdrop-blur-2xl bg-white/[0.08] border border-white/[0.15]",
               "text-white font-bold text-base transition-all duration-300",
               "hover:bg-white/[0.12] hover:border-white/[0.25] hover:scale-[1.02]"
@@ -98,7 +98,7 @@ export default function CTASection() {
             <div
               key={badge.label}
               className={cn(
-                "p-6 text-center rounded-xl transition-all duration-300",
+                "p-4 sm:p-6 text-center rounded-xl transition-all duration-300",
                 "backdrop-blur-2xl bg-white/[0.04] border border-white/[0.08]",
                 "hover:bg-white/[0.06] hover:border-white/[0.12]"
               )}

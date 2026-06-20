@@ -41,7 +41,7 @@ function CountdownCard() {
   return (
     <div
       className={cn(
-        "inline-flex items-center gap-2 px-6 py-4",
+        "inline-flex items-center gap-1 sm:gap-2 px-3 sm:px-6 py-4",
         "backdrop-blur-2xl bg-white/[0.03] border border-white/[0.08] rounded-2xl shadow-2xl shadow-black/30"
       )}
     >
@@ -50,7 +50,7 @@ function CountdownCard() {
         {units.map((unit, i) => (
           <div key={unit.label} className="flex items-center gap-4 sm:gap-6">
             <div className="text-center">
-              <div className="text-2xl sm:text-3xl font-bold tabular-nums text-white leading-none">
+              <div className="text-lg sm:text-2xl font-bold tabular-nums text-white leading-none">
                 {String(unit.value).padStart(2, "0")}
               </div>
               <div className="text-[10px] sm:text-xs text-white/40 uppercase tracking-wider mt-1">
@@ -58,7 +58,7 @@ function CountdownCard() {
               </div>
             </div>
             {i < units.length - 1 && (
-              <span className="text-xl sm:text-2xl text-white/20 font-light leading-none -mt-3">:</span>
+              <span className="text-base sm:text-xl text-white/20 font-light leading-none -mt-3">:</span>
             )}
           </div>
         ))}
@@ -203,7 +203,7 @@ export default function HeroSection() {
 
       <div className="absolute bottom-0 left-0 right-0 h-40 bg-gradient-to-t from-[#0a0a0f] to-transparent pointer-events-none" />
 
-      <div className="relative z-10 max-w-5xl mx-auto px-6 text-center pt-20 sm:pt-28">
+      <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 text-center pt-20 sm:pt-28">
         <motion.p
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
@@ -250,7 +250,7 @@ export default function HeroSection() {
         >
           <Link
             href="/learn"
-            className="group inline-flex items-center gap-2 px-8 py-3.5 rounded-xl bg-[#006400] hover:bg-[#007a00] text-white font-semibold text-base transition-all duration-300 shadow-lg shadow-[#006400]/25 hover:shadow-[#006400]/40 hover:scale-[1.02]"
+            className="group inline-flex items-center gap-2 px-8 py-3.5 rounded-xl bg-[#006400] hover:bg-[#007a00] text-white font-semibold text-base transition-all duration-300 shadow-lg shadow-[#006400]/25 hover:shadow-[#006400]/40 hover:scale-[1.02] w-full sm:w-auto"
           >
             Start Learning
             <ChevronDown className="h-4 w-4 rotate-[-90deg] group-hover:translate-x-1 transition-transform" />
@@ -258,7 +258,7 @@ export default function HeroSection() {
           <Link
             href="/explore/candidates"
             className={cn(
-              "inline-flex items-center gap-2 px-8 py-3.5 rounded-xl",
+              "inline-flex items-center gap-2 px-8 py-3.5 rounded-xl w-full sm:w-auto",
               "backdrop-blur-2xl bg-white/[0.05] border border-white/[0.12]",
               "text-white/80 hover:text-white font-semibold text-base",
               "transition-all duration-300 hover:bg-white/[0.08] hover:border-white/[0.2] hover:scale-[1.02]"
@@ -269,20 +269,22 @@ export default function HeroSection() {
           </Link>
         </motion.div>
 
-        <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.7 }}
-          className={cn(
-            "inline-flex flex-wrap items-center justify-center gap-6 sm:gap-10",
-            "backdrop-blur-2xl bg-white/[0.03] border border-white/[0.08] rounded-2xl shadow-2xl",
-            "px-8 py-5"
-          )}
-        >
-          {stats.map((stat, i) => (
-            <StatItem key={stat.label} {...stat} index={i} />
-          ))}
-        </motion.div>
+        <div className="w-full">
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.7 }}
+            className={cn(
+              "grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6",
+              "backdrop-blur-2xl bg-white/[0.03] border border-white/[0.08] rounded-2xl shadow-2xl",
+              "px-8 py-5"
+            )}
+          >
+            {stats.map((stat, i) => (
+              <StatItem key={stat.label} {...stat} index={i} />
+            ))}
+          </motion.div>
+        </div>
       </div>
 
       <motion.div

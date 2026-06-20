@@ -71,8 +71,7 @@ function FeatureCardItem({ feature, index }: { feature: FeatureCard; index: numb
         className={cn(
           "group block h-full p-6 sm:p-8 transition-all duration-500",
           "backdrop-blur-2xl bg-white/[0.03] border border-white/[0.08] rounded-2xl shadow-2xl",
-          "hover:border-white/[0.2] hover:bg-white/[0.06] hover:scale-[1.02]",
-          "hover:shadow-[0_0_40px_rgba(var(--feature-glow),0.1)]"
+          "hover:border-white/[0.2] hover:bg-white/[0.06] hover:scale-[1.02]"
         )}
         style={
           {

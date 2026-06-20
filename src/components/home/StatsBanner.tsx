@@ -119,13 +119,14 @@ export default function StatsBanner() {
       />
 
       <div className="relative z-10 max-w-6xl mx-auto">
-        <div className="flex gap-4 overflow-x-auto pb-4 sm:pb-0 sm:grid sm:grid-cols-4 sm:overflow-visible scrollbar-hide snap-x snap-mandatory">
+        <div className="flex gap-4 overflow-x-auto sm:grid sm:grid-cols-4 sm:overflow-visible scrollbar-hide snap-x snap-mandatory pl-6">
           {statsData.map((stat, i) => (
             <div key={stat.label} className="snap-start">
               <StatCard {...stat} index={i} />
             </div>
           ))}
         </div>
+        <div className="absolute right-0 top-0 bottom-0 w-12 bg-gradient-to-l from-[#0a0a0f] to-transparent pointer-events-none sm:hidden" />
       </div>
     </section>
   );
