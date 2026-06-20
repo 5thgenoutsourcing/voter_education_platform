@@ -29,11 +29,32 @@ export default function ChatPage() {
   const [streamingContent, setStreamingContent] = useState("");
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const messagesContainerRef = useRef<HTMLDivElement>(null);
   const abortControllerRef = useRef<AbortController | null>(null);
+  const isNearBottom = useRef(true);
 
+  const scrollToBottom = useCallback((force = false) => {
+    if (!force && !isNearBottom.current) return;
+    messagesEndRef.current?.scrollIntoView({ behavior: "instant" });
+  }, []);
+
+  // Track if user is near bottom
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages, streamingContent]);
+    const container = messagesContainerRef.current;
+    if (!container) return;
+    const handleScroll = () => {
+      const threshold = 100;
+      isNearBottom.current =
+        container.scrollHeight - container.scrollTop - container.clientHeight < threshold;
+    };
+    container.addEventListener("scroll", handleScroll, { passive: true });
+    return () => container.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  // Only auto-scroll on new messages, not during streaming — and only if user is near bottom
+  useEffect(() => {
+    scrollToBottom();
+  }, [messages, scrollToBottom]);
 
   async function sendMessage(content: string) {
     if (!content.trim()) return;
@@ -45,6 +66,7 @@ export default function ChatPage() {
     };
 
     setMessages((prev) => [...prev, userMessage]);
+    isNearBottom.current = true;
     setInput("");
     setError("");
     setIsLoading(true);
@@ -152,7 +174,7 @@ export default function ChatPage() {
       </div>
 
       {/* Messages area */}
-      <div className="flex-1 overflow-y-auto pb-4 space-y-4 scrollbar-hide">
+      <div ref={messagesContainerRef} className="flex-1 overflow-y-auto pb-4 space-y-4 scrollbar-hide">
         {messages.length === 0 && !isLoading && (
           <motion.div
             initial={{ opacity: 0, y: 8 }}
