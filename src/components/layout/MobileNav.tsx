@@ -3,7 +3,7 @@
 import { useEffect, useCallback } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "motion/react";
-import { X, User, LogOut, Settings } from "lucide-react";
+import { X, User, LogOut, Settings, LayoutDashboard } from "lucide-react";
 import { useSession, signOut } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
 
@@ -30,13 +30,30 @@ const navigation: NavLink[] = [
       { label: "Parties", href: "/explore/parties", accent: "#006400" },
       { label: "Counties", href: "/explore/counties", accent: "#C8A951" },
       { label: "Stations", href: "/explore/stations", accent: "#2A9D8F" },
-      { label: "Town Halls", href: "/explore/town-halls", accent: "#D62828" },
+      { label: "Who Represents Me", href: "/explore/who-represents-me", accent: "#D62828" },
+      { label: "Town Halls", href: "/explore/town-halls", accent: "#006400" },
     ],
   },
-  { label: "Practice Vote", href: "/practice-vote" },
-  { label: "Timeline", href: "/timeline" },
+  {
+    label: "Games",
+    children: [
+      { label: "Fake News Detector", href: "/game/fake-news", accent: "#D62828" },
+      { label: "Rights Quest", href: "/game/quest", accent: "#C8A951" },
+      { label: "Practice Vote", href: "/practice-vote", accent: "#006400" },
+      { label: "Leaderboard", href: "/leaderboard", accent: "#2A9D8F" },
+    ],
+  },
+  {
+    label: "Community",
+    children: [
+      { label: "Mtaani", href: "/mtaani", accent: "#D62828" },
+      { label: "Media Literacy", href: "/media-literacy", accent: "#006400" },
+      { label: "Volunteer", href: "/volunteer", accent: "#C8A951" },
+      { label: "Report Issue", href: "/report", accent: "#E76F51" },
+    ],
+  },
   { label: "Chat", href: "/chat" },
-  { label: "Leaderboard", href: "/leaderboard" },
+  { label: "Timeline", href: "/timeline" },
 ];
 
 interface MobileNavProps {
@@ -196,6 +213,14 @@ export function MobileNav({ open, onClose }: MobileNavProps) {
                       </p>
                     </div>
                   </div>
+                  <Link
+                    href="/dashboard"
+                    onClick={onClose}
+                    className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-white/70 hover:text-white hover:bg-white/5 transition-colors"
+                  >
+                    <LayoutDashboard className="h-4 w-4" />
+                    Dashboard
+                  </Link>
                   <Link
                     href="/profile"
                     onClick={onClose}

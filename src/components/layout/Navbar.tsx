@@ -43,15 +43,34 @@ const exploreDropdown: NavDropdown = {
     { label: "Parties", href: "/explore/parties", accent: "#006400" },
     { label: "Counties", href: "/explore/counties", accent: "#C8A951" },
     { label: "Stations", href: "/explore/stations", accent: "#2A9D8F" },
-    { label: "Town Halls", href: "/explore/town-halls", accent: "#D62828" },
+    { label: "Who Represents Me", href: "/explore/who-represents-me", accent: "#D62828" },
+    { label: "Town Halls", href: "/explore/town-halls", accent: "#006400" },
+  ],
+};
+
+const gamesDropdown: NavDropdown = {
+  label: "Games",
+  children: [
+    { label: "Fake News Detector", href: "/game/fake-news", accent: "#D62828" },
+    { label: "Rights Quest", href: "/game/quest", accent: "#C8A951" },
+    { label: "Practice Vote", href: "/practice-vote", accent: "#006400" },
+    { label: "Leaderboard", href: "/leaderboard", accent: "#2A9D8F" },
+  ],
+};
+
+const communityDropdown: NavDropdown = {
+  label: "Community",
+  children: [
+    { label: "Mtaani", href: "/mtaani", accent: "#D62828" },
+    { label: "Media Literacy", href: "/media-literacy", accent: "#006400" },
+    { label: "Volunteer", href: "/volunteer", accent: "#C8A951" },
+    { label: "Report Issue", href: "/report", accent: "#E76F51" },
   ],
 };
 
 const mainLinks = [
-  { label: "Practice Vote", href: "/practice-vote" },
-  { label: "Timeline", href: "/timeline" },
   { label: "Chat", href: "/chat" },
-  { label: "Leaderboard", href: "/leaderboard" },
+  { label: "Timeline", href: "/timeline" },
 ];
 
 function DropdownMenu({
@@ -149,10 +168,13 @@ export function Navbar() {
 
   const isActive = (href: string) => pathname === href || pathname.startsWith(href + "/");
 
+  const isDropdownActive = (dropdown: NavDropdown) =>
+    dropdown.children.some((c) => isActive(c.href));
+
   return (
     <>
       <header className="fixed top-0 left-0 right-0 z-50 backdrop-blur-2xl bg-[#0A0A0A]/80 border-b border-white/5">
-        <nav className="mx-auto max-w-7xl flex items-center justify-between h-16 px-6">
+        <nav className="mx-auto max-w-7xl flex items-center justify-between h-16 px-4 sm:px-6">
           <Link href="/" className="flex items-center gap-2 flex-shrink-0">
             <span className="text-xl font-bold tracking-tight">
               <span className="text-[#D62828]">E</span>
@@ -163,7 +185,7 @@ export function Navbar() {
             </span>
           </Link>
 
-          <div className="hidden md:flex items-center gap-1" ref={dropdownRef}>
+          <div className="hidden md:flex items-center gap-0.5" ref={dropdownRef}>
             <div
               className="relative"
               onMouseEnter={() => handleDropdownEnter("learn")}
@@ -172,7 +194,7 @@ export function Navbar() {
               <button
                 className={cn(
                   "flex items-center gap-1 px-3 py-2 rounded-lg text-sm transition-colors",
-                  activeDropdown === "learn"
+                  activeDropdown === "learn" || isDropdownActive(learnDropdown)
                     ? "text-white bg-white/5"
                     : "text-white/60 hover:text-white hover:bg-white/5",
                 )}
@@ -203,7 +225,7 @@ export function Navbar() {
               <button
                 className={cn(
                   "flex items-center gap-1 px-3 py-2 rounded-lg text-sm transition-colors",
-                  activeDropdown === "explore"
+                  activeDropdown === "explore" || isDropdownActive(exploreDropdown)
                     ? "text-white bg-white/5"
                     : "text-white/60 hover:text-white hover:bg-white/5",
                 )}
@@ -220,6 +242,68 @@ export function Navbar() {
                 {activeDropdown === "explore" && (
                   <DropdownMenu
                     dropdown={exploreDropdown}
+                    onClose={() => setActiveDropdown(null)}
+                  />
+                )}
+              </AnimatePresence>
+            </div>
+
+            <div
+              className="relative"
+              onMouseEnter={() => handleDropdownEnter("games")}
+              onMouseLeave={handleDropdownLeave}
+            >
+              <button
+                className={cn(
+                  "flex items-center gap-1 px-3 py-2 rounded-lg text-sm transition-colors",
+                  activeDropdown === "games" || isDropdownActive(gamesDropdown)
+                    ? "text-white bg-white/5"
+                    : "text-white/60 hover:text-white hover:bg-white/5",
+                )}
+              >
+                Games
+                <ChevronDown
+                  className={cn(
+                    "h-3.5 w-3.5 transition-transform duration-200",
+                    activeDropdown === "games" && "rotate-180",
+                  )}
+                />
+              </button>
+              <AnimatePresence>
+                {activeDropdown === "games" && (
+                  <DropdownMenu
+                    dropdown={gamesDropdown}
+                    onClose={() => setActiveDropdown(null)}
+                  />
+                )}
+              </AnimatePresence>
+            </div>
+
+            <div
+              className="relative"
+              onMouseEnter={() => handleDropdownEnter("community")}
+              onMouseLeave={handleDropdownLeave}
+            >
+              <button
+                className={cn(
+                  "flex items-center gap-1 px-3 py-2 rounded-lg text-sm transition-colors",
+                  activeDropdown === "community" || isDropdownActive(communityDropdown)
+                    ? "text-white bg-white/5"
+                    : "text-white/60 hover:text-white hover:bg-white/5",
+                )}
+              >
+                Community
+                <ChevronDown
+                  className={cn(
+                    "h-3.5 w-3.5 transition-transform duration-200",
+                    activeDropdown === "community" && "rotate-180",
+                  )}
+                />
+              </button>
+              <AnimatePresence>
+                {activeDropdown === "community" && (
+                  <DropdownMenu
+                    dropdown={communityDropdown}
                     onClose={() => setActiveDropdown(null)}
                   />
                 )}

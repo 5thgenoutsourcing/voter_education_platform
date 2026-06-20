@@ -24,6 +24,7 @@ import {
   LogOut,
   User,
   Settings,
+  Ellipsis,
 } from "lucide-react";
 import { useSession, signOut } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
@@ -60,6 +61,7 @@ const sidebarNav: NavGroup[] = [
       { label: "Counties", href: "/explore/counties" },
       { label: "Stations", href: "/explore/stations" },
       { label: "Who Represents Me", href: "/explore/who-represents-me" },
+      { label: "Town Halls", href: "/explore/town-halls" },
     ],
   },
   {
@@ -134,6 +136,7 @@ const pageTitles: Record<string, string> = {
   "/explore/counties": "Counties",
   "/explore/stations": "Polling Stations",
   "/explore/who-represents-me": "Who Represents Me",
+  "/explore/town-halls": "Town Halls",
   "/game/fake-news": "Fake News Detector",
   "/game/quest": "Rights Quest",
 };
@@ -149,9 +152,27 @@ function getPageTitle(pathname: string): string {
 const bottomTabLinks = [
   { label: "Home", href: "/dashboard", icon: LayoutDashboard },
   { label: "Learn", href: "/learn", icon: GraduationCap },
+  { label: "Explore", href: "/explore", icon: Compass },
   { label: "Chat", href: "/chat", icon: MessageSquare },
-  { label: "Timeline", href: "/timeline", icon: Calendar },
-  { label: "Profile", href: "/profile", icon: User },
+  { label: "More", href: "#", icon: Ellipsis },
+];
+
+const moreMenuGroups = [
+  {
+    label: "Games",
+    children: [
+      { label: "Fake News Detector", href: "/game/fake-news" },
+      { label: "Rights Quest", href: "/game/quest" },
+    ],
+  },
+  { label: "Timeline", href: "/timeline" },
+  { label: "Practice Vote", href: "/practice-vote" },
+  { label: "Leaderboard", href: "/leaderboard" },
+  { label: "Mtaani Community", href: "/mtaani" },
+  { label: "Report Issue", href: "/report" },
+  { label: "Media Literacy", href: "/media-literacy" },
+  { label: "Volunteer", href: "/volunteer" },
+  { label: "Profile", href: "/profile" },
 ];
 
 function SidebarLink({
@@ -275,6 +296,7 @@ export default function DashboardLayout({
   const pathname = usePathname();
   const router = useRouter();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [moreMenuOpen, setMoreMenuOpen] = useState(false);
 
   useEffect(() => {
     if (!isPending && !session?.user) {
@@ -284,6 +306,7 @@ export default function DashboardLayout({
 
   useEffect(() => {
     setSidebarOpen(false);
+    setMoreMenuOpen(false);
   }, [pathname]);
 
   if (isPending) {
@@ -518,7 +541,7 @@ export default function DashboardLayout({
           </AnimatePresence>
 
           {/* Page content */}
-          <main className="flex-1 px-6 py-6 pb-24 lg:pb-6">{children}</main>
+          <main className="flex-1 px-6 py-6 max-lg:pb-24">{children}</main>
         </div>
       </div>
 
@@ -526,10 +549,31 @@ export default function DashboardLayout({
       <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-40 backdrop-blur-2xl bg-[#0a0a0f]/90 border-t border-white/[0.06]">
         <div className="flex items-center justify-around px-2 py-1.5">
           {bottomTabLinks.map((tab) => {
-            const isActive =
-              tab.href === "/dashboard"
+            const isMore = tab.label === "More";
+            const isActive = tab.href === "#"
+              ? moreMenuOpen
+              : tab.href === "/dashboard"
                 ? pathname === "/dashboard"
                 : pathname.startsWith(tab.href);
+
+            if (isMore) {
+              return (
+                <button
+                  key="more"
+                  onClick={() => setMoreMenuOpen(!moreMenuOpen)}
+                  className={cn(
+                    "flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-lg text-xs transition-colors min-w-0",
+                    isActive
+                      ? "text-[#C8A951]"
+                      : "text-white/40 hover:text-white/60"
+                  )}
+                >
+                  <tab.icon className="h-4 w-4" />
+                  <span className="truncate">{tab.label}</span>
+                </button>
+              );
+            }
+
             return (
               <Link
                 key={tab.href}
@@ -548,6 +592,87 @@ export default function DashboardLayout({
           })}
         </div>
       </nav>
+
+      {/* More menu overlay */}
+      <AnimatePresence>
+        {moreMenuOpen && (
+          <>
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="lg:hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm"
+              onClick={() => setMoreMenuOpen(false)}
+            />
+            <motion.div
+              initial={{ y: "100%" }}
+              animate={{ y: 0 }}
+              exit={{ y: "100%" }}
+              transition={{ type: "spring", damping: 30, stiffness: 300 }}
+              className="lg:hidden fixed bottom-0 left-0 right-0 z-50 max-h-[70vh] overflow-y-auto rounded-t-2xl backdrop-blur-2xl bg-[#0a0a0f]/95 border-t border-white/[0.06]"
+              style={{ scrollbarWidth: "thin", scrollbarColor: "rgba(255,255,255,0.08) transparent" }}
+            >
+              <div className="flex items-center justify-between px-6 py-4 border-b border-white/[0.06]">
+                <h2 className="text-lg font-bold text-white">More</h2>
+                <button
+                  onClick={() => setMoreMenuOpen(false)}
+                  className="p-2 rounded-lg text-white/60 hover:text-white hover:bg-white/10 transition-colors"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
+              <nav className="px-3 py-4 space-y-3">
+                {moreMenuGroups.map((item, i) => {
+                  if ("children" in item && item.children) {
+                    return (
+                      <div key={item.label}>
+                        <p className="text-xs font-semibold uppercase tracking-widest text-white/40 mb-2 px-3">
+                          {item.label}
+                        </p>
+                        <div className="space-y-1">
+                          {(item as { label: string; children: { label: string; href: string }[] }).children.map((child) => (
+                            <Link
+                              key={child.href}
+                              href={child.href}
+                              onClick={() => setMoreMenuOpen(false)}
+                              className={cn(
+                                "flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition-all duration-200",
+                                pathname === child.href || pathname.startsWith(child.href + "/")
+                                  ? "bg-[#C8A951]/10 text-[#C8A951] font-medium"
+                                  : "text-white/70 hover:text-white hover:bg-white/[0.04]"
+                              )}
+                            >
+                              <Gamepad2 className="h-4 w-4" />
+                              {child.label}
+                            </Link>
+                          ))}
+                        </div>
+                      </div>
+                    );
+                  }
+                  const link = item as { label: string; href: string };
+                  return (
+                    <Link
+                      key={link.href}
+                      href={link.href}
+                      onClick={() => setMoreMenuOpen(false)}
+                      className={cn(
+                        "flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition-all duration-200",
+                        pathname === link.href || pathname.startsWith(link.href + "/")
+                          ? "bg-[#C8A951]/10 text-[#C8A951] font-medium"
+                          : "text-white/70 hover:text-white hover:bg-white/[0.04]"
+                      )}
+                    >
+                      {link.label}
+                    </Link>
+                  );
+                })}
+              </nav>
+              <div className="pb-8" />
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
