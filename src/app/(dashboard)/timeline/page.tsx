@@ -7,7 +7,6 @@ import {
   MapPin,
   Filter,
 } from "lucide-react";
-import { timeline as timelineData } from "@/lib/data/election-timeline";
 import { cn } from "@/lib/utils";
 import type { ElectionEventData } from "@/types";
 
@@ -211,14 +210,77 @@ function TimelineEvent({
   );
 }
 
+function SkeletonTimeline() {
+  return (
+    <div className="relative space-y-6 lg:space-y-0">
+      {Array.from({ length: 5 }).map((_, i) => {
+        const isLeft = i % 2 === 0;
+        return (
+          <div
+            key={i}
+            className={cn(
+              "lg:flex lg:items-start",
+              isLeft ? "lg:flex-row" : "lg:flex-row-reverse",
+              !isLeft && "lg:mt-[-2rem]"
+            )}
+          >
+            <div className="lg:w-[calc(50%-2rem)]">
+              <div
+                className={cn(
+                  "p-5 rounded-2xl animate-pulse",
+                  "backdrop-blur-2xl bg-white/[0.03] border border-white/[0.08]"
+                )}
+              >
+                <div className="h-4 w-20 bg-white/[0.06] rounded-full mb-3" />
+                <div className="h-4 w-3/4 bg-white/[0.06] rounded mb-2" />
+                <div className="h-3 w-full bg-white/[0.04] rounded mb-1" />
+                <div className="h-3 w-2/3 bg-white/[0.04] rounded mb-3" />
+                <div className="flex gap-3">
+                  <div className="h-3 w-28 bg-white/[0.04] rounded" />
+                  <div className="h-3 w-20 bg-white/[0.04] rounded" />
+                </div>
+              </div>
+            </div>
+            <div className="hidden lg:flex w-16 shrink-0 justify-center relative">
+              <div className="w-3.5 h-3.5 rounded-full border-2 border-white/[0.08] mt-5" />
+            </div>
+            <div className="hidden lg:block lg:w-[calc(50%-2rem)]" />
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 export default function TimelinePage() {
+  const [timelineData, setTimelineData] = useState<ElectionEventData[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [activeTypes, setActiveTypes] = useState<Set<string>>(
     new Set(allTypes)
   );
 
+  useEffect(() => {
+    async function fetchTimeline() {
+      try {
+        setLoading(true);
+        setError(null);
+        const res = await fetch("/api/data/timeline");
+        if (!res.ok) throw new Error("Failed to load timeline");
+        const data = await res.json();
+        setTimelineData(data);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Failed to load timeline data");
+      } finally {
+        setLoading(false);
+      }
+    }
+    fetchTimeline();
+  }, []);
+
   const filteredEvents = useMemo(
     () => timelineData.filter((e) => activeTypes.has(e.type)),
-    [activeTypes]
+    [timelineData, activeTypes]
   );
 
   function toggleType(type: string) {
@@ -251,7 +313,6 @@ export default function TimelinePage() {
 
       <CountdownTimer />
 
-      {/* Filters */}
       <div className="flex flex-wrap items-center gap-2">
         <Filter className="h-4 w-4 text-white/30" />
         {allTypes.map((type) => {
@@ -283,55 +344,85 @@ export default function TimelinePage() {
         })}
       </div>
 
-      {/* Timeline */}
       <div className="relative">
-        {/* Center line (desktop only) */}
         <div className="hidden lg:block absolute left-1/2 top-0 bottom-0 w-px bg-gradient-to-b from-[#C8A951]/20 via-[#C8A951]/10 to-transparent" />
 
-        <div className="space-y-6 lg:space-y-0">
-          {filteredEvents.map((event, i) => {
-            const isLeft = i % 2 === 0;
-            return (
-              <div
-                key={event.id}
-                className={cn(
-                  "lg:flex lg:items-start",
-                  isLeft ? "lg:flex-row" : "lg:flex-row-reverse",
-                  !isLeft && "lg:mt-[-2rem]"
-                )}
+        {loading ? (
+          <SkeletonTimeline />
+        ) : error ? (
+          <div className="text-center py-20">
+            <div
+              className={cn(
+                "inline-flex p-6 rounded-2xl flex-col items-center gap-3",
+                "backdrop-blur-2xl bg-red-500/5 border border-red-500/20"
+              )}
+            >
+              <p className="text-red-400 font-medium">Failed to load timeline</p>
+              <p className="text-white/40 text-sm">{error}</p>
+              <button
+                onClick={() => {
+                  setLoading(true);
+                  setError(null);
+                  fetch("/api/data/timeline")
+                    .then((r) => r.json())
+                    .then(setTimelineData)
+                    .catch((e) => setError(e.message))
+                    .finally(() => setLoading(false));
+                }}
+                className="px-4 py-2 rounded-xl text-sm bg-white/[0.05] border border-white/[0.1] text-white/60 hover:bg-white/[0.08] transition-colors"
               >
-                {/* Content */}
-                <div className="lg:w-[calc(50%-2rem)]">
-                  <TimelineEvent event={event} index={i} isLeft={isLeft} />
+                Retry
+              </button>
+            </div>
+          </div>
+        ) : timelineData.length === 0 ? (
+          <div className="text-center py-20">
+            <Clock className="w-14 h-14 text-white/10 mx-auto mb-4" />
+            <p className="text-white/40">No timeline events available.</p>
+          </div>
+        ) : (
+          <div className="space-y-6 lg:space-y-0">
+            {filteredEvents.map((event, i) => {
+              const isLeft = i % 2 === 0;
+              return (
+                <div
+                  key={event.id}
+                  className={cn(
+                    "lg:flex lg:items-start",
+                    isLeft ? "lg:flex-row" : "lg:flex-row-reverse",
+                    !isLeft && "lg:mt-[-2rem]"
+                  )}
+                >
+                  <div className="lg:w-[calc(50%-2rem)]">
+                    <TimelineEvent event={event} index={i} isLeft={isLeft} />
+                  </div>
+
+                  <div className="hidden lg:flex w-16 shrink-0 justify-center relative">
+                    <div
+                      className="absolute top-0 bottom-0 w-px"
+                      style={{
+                        backgroundColor: typeConfig[event.type]?.color
+                          ? `${typeConfig[event.type].color}20`
+                          : "#C8A95120",
+                      }}
+                    />
+                    <div
+                      className="w-3.5 h-3.5 rounded-full border-2 relative z-10 mt-5"
+                      style={{
+                        backgroundColor: typeConfig[event.type]?.bg ?? "transparent",
+                        borderColor: typeConfig[event.type]?.color ?? "#C8A951",
+                      }}
+                    />
+                  </div>
+
+                  <div className="hidden lg:block lg:w-[calc(50%-2rem)]" />
                 </div>
+              );
+            })}
+          </div>
+        )}
 
-                {/* Center dot + connector */}
-                <div className="hidden lg:flex w-16 shrink-0 justify-center relative">
-                  <div
-                    className="absolute top-0 bottom-0 w-px"
-                    style={{
-                      backgroundColor: typeConfig[event.type]?.color
-                        ? `${typeConfig[event.type].color}20`
-                        : "#C8A95120",
-                    }}
-                  />
-                  <div
-                    className="w-3.5 h-3.5 rounded-full border-2 relative z-10 mt-5"
-                    style={{
-                      backgroundColor: typeConfig[event.type]?.bg ?? "transparent",
-                      borderColor: typeConfig[event.type]?.color ?? "#C8A951",
-                    }}
-                  />
-                </div>
-
-                {/* Spacer for opposite side */}
-                <div className="hidden lg:block lg:w-[calc(50%-2rem)]" />
-              </div>
-            );
-          })}
-        </div>
-
-        {filteredEvents.length === 0 && (
+        {!loading && !error && filteredEvents.length === 0 && timelineData.length > 0 && (
           <div className="text-center py-20">
             <p className="text-white/40">
               No events match the selected filters.

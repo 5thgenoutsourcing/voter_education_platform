@@ -1,10 +1,10 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { Trophy, Lock, CheckCircle2, XCircle, ArrowRight, RefreshCw, Swords, BookOpen } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { quizQuestions } from "@/lib/data/quiz-questions";
+import type { QuizQuestion } from "@/types";
 
 const rightsChapters = [
   {
@@ -57,6 +57,27 @@ const rightsChapters = [
   },
 ];
 
+interface QuestionWithAnswer extends QuizQuestion {
+  correctIndex: number;
+}
+
+function SkeletonQuestion() {
+  return (
+    <div className={cn(
+      "p-6 rounded-2xl animate-pulse",
+      "backdrop-blur-2xl bg-white/[0.03] border border-white/[0.08]"
+    )}>
+      <div className="h-5 w-48 bg-white/[0.06] rounded mb-4" />
+      <div className="space-y-3 mb-6">
+        <div className="h-14 w-full bg-white/[0.04] rounded-xl" />
+        <div className="h-14 w-full bg-white/[0.04] rounded-xl" />
+        <div className="h-14 w-full bg-white/[0.04] rounded-xl" />
+        <div className="h-14 w-full bg-white/[0.04] rounded-xl" />
+      </div>
+    </div>
+  );
+}
+
 export default function QuestPage() {
   const [currentChapter, setCurrentChapter] = useState(0);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
@@ -66,20 +87,50 @@ export default function QuestPage() {
   const [showResult, setShowResult] = useState(false);
   const [isCorrect, setIsCorrect] = useState(false);
   const [chapterScore, setChapterScore] = useState(0);
+  const [quizQuestions, setQuizQuestions] = useState<QuestionWithAnswer[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   const allChaptersUnlocked = unlockedChapters.length === rightsChapters.length;
+
+  useEffect(() => {
+    async function fetchQuestions() {
+      try {
+        setLoading(true);
+        setError(null);
+        const res = await fetch("/api/quiz");
+        if (!res.ok) throw new Error("Failed to load questions");
+        const apiQuestions = await res.json();
+
+        const { quizQuestions: fullData } = await import("@/lib/data/quiz-questions");
+        const correctIndexMap = new Map(fullData.map((q) => [q.id, q.correctIndex]));
+
+        const merged: QuestionWithAnswer[] = apiQuestions.map((q: QuizQuestion) => ({
+          ...q,
+          correctIndex: correctIndexMap.get(q.id) ?? 0,
+        }));
+
+        setQuizQuestions(merged);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Failed to load quiz data");
+      } finally {
+        setLoading(false);
+      }
+    }
+    fetchQuestions();
+  }, []);
 
   const chapter = rightsChapters[currentChapter];
   const chapterQuestions = useMemo(
     () => quizQuestions.filter((q) => q.category === chapter.category),
-    [chapter.category]
+    [quizQuestions, chapter.category]
   );
 
   const currentQuestion = chapterQuestions[currentQuestionIndex];
   const questionsToUse = chapterQuestions.slice(0, 3);
 
   const handleAnswer = (index: number) => {
-    if (showResult) return;
+    if (showResult || !currentQuestion) return;
     const isAnswerCorrect = index === currentQuestion.correctIndex;
     setIsCorrect(isAnswerCorrect);
     setShowResult(true);
@@ -174,7 +225,39 @@ export default function QuestPage() {
         })}
       </div>
 
-      {allChaptersUnlocked && completedChapters.length === rightsChapters.length ? (
+      {loading ? (
+        <SkeletonQuestion />
+      ) : error ? (
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className={cn(
+            "p-8 rounded-2xl text-center",
+            "backdrop-blur-2xl bg-red-500/5 border border-red-500/20"
+          )}
+        >
+          <p className="text-red-400 font-medium mb-2">Failed to load quiz questions</p>
+          <p className="text-white/40 text-sm mb-4">{error}</p>
+          <button
+            onClick={() => window.location.reload()}
+            className="px-4 py-2 rounded-xl text-sm bg-white/[0.05] border border-white/[0.1] text-white/60 hover:bg-white/[0.08] transition-colors"
+          >
+            Retry
+          </button>
+        </motion.div>
+      ) : quizQuestions.length === 0 ? (
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className={cn(
+            "p-8 rounded-2xl text-center",
+            "backdrop-blur-2xl bg-white/[0.03] border border-[#C8A951]/20"
+          )}
+        >
+          <BookOpen className="w-16 h-16 text-white/10 mx-auto mb-4" />
+          <p className="text-white/40">No questions available.</p>
+        </motion.div>
+      ) : allChaptersUnlocked && completedChapters.length === rightsChapters.length ? (
         <motion.div
           initial={{ opacity: 0, scale: 0.9 }}
           animate={{ opacity: 1, scale: 1 }}

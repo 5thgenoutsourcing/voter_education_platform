@@ -1,11 +1,25 @@
 "use client";
 
+import { useState, useEffect } from "react";
 import { motion } from "motion/react";
 import { Search, Image, GitCompare, ShieldCheck, ArrowRight, ExternalLink } from "lucide-react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 
-const sections = [
+type MediaSection = {
+  icon: typeof Search;
+  title: string;
+  description: string;
+  tips: string[];
+  example: string;
+};
+
+type TrustResource = {
+  name: string;
+  url: string;
+};
+
+const FALLBACK_SECTIONS: MediaSection[] = [
   {
     icon: Search,
     title: "Verify Sources",
@@ -56,7 +70,7 @@ const sections = [
   },
 ];
 
-const trustLogos = [
+const FALLBACK_TRUST_LOGOS: TrustResource[] = [
   { name: "PesaCheck", url: "https://pesacheck.org" },
   { name: "IEBC", url: "https://www.iebc.or.ke" },
   { name: "Africa Check", url: "https://africacheck.org" },
@@ -65,6 +79,24 @@ const trustLogos = [
 ];
 
 export default function MediaLiteracyPage() {
+  const [sections, setSections] = useState<MediaSection[]>(FALLBACK_SECTIONS);
+  const [trustLogos, setTrustLogos] = useState<TrustResource[]>(FALLBACK_TRUST_LOGOS);
+
+  useEffect(() => {
+    async function fetchContent() {
+      try {
+        const res = await fetch("/api/data/media-literacy");
+        if (!res.ok) throw new Error("Failed to load content");
+        const data = await res.json();
+        if (data.sections?.length) setSections(data.sections);
+        if (data.trustLogos?.length) setTrustLogos(data.trustLogos);
+      } catch {
+        // Use fallback data — educational content is static for now
+      }
+    }
+    fetchContent();
+  }, []);
+
   return (
     <div className="space-y-12">
       <div>

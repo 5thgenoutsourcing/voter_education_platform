@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import { AlertTriangle, ShieldCheck, CheckCircle2, X, ChevronDown } from "lucide-react";
+import { AlertTriangle, ShieldCheck, CheckCircle2, X, ChevronDown, Loader2, XCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { counties } from "@/lib/data/counties";
 
@@ -14,6 +14,15 @@ const incidentTypes = [
   "Polling Station Issue",
   "Other",
 ];
+
+const typeMapping: Record<string, string> = {
+  "Voter Suppression": "voter-intimidation",
+  "BVR Failure": "equipment-failure",
+  "Violence/Intimidation": "violence",
+  "Vote Buying": "bribery",
+  "Polling Station Issue": "ballot-irregularity",
+  "Other": "other",
+};
 
 const constituenciesByCounty: Record<string, string[]> = {
   "Nairobi City": ["Starehe", "Kibra", "Kamukunji", "Mathare", "Westlands", "Embakasi North", "Embakasi Central", "Lang'ata"],
@@ -28,15 +37,44 @@ export default function ReportPage() {
   const [constituency, setConstituency] = useState("");
   const [ward, setWard] = useState("");
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [reports] = useState([
     { id: "r-1", type: "BVR Failure", county: "Nairobi City", description: "BVR kit malfunctioning at Kibera Primary School. Queue stalled for 2 hours.", status: "Under Review", timestamp: "2 hours ago" },
     { id: "r-2", type: "Vote Buying", county: "Kisumu", description: "Suspected vote buying near Kondele market. Unknown individuals distributing KES 200 notes.", status: "Investigating", timestamp: "5 hours ago" },
     { id: "r-3", type: "Polling Station Issue", county: "Mombasa", description: "Polling station at Changamwe Primary has no accessible ramp for disabled voters.", status: "Resolved", timestamp: "1 day ago" },
   ]);
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     if (!type || !description || !county) return;
-    setSubmitted(true);
+
+    setSubmitting(true);
+    setSubmitError(null);
+
+    try {
+      const location = [county, constituency, ward].filter(Boolean).join(", ");
+
+      const res = await fetch("/api/report", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          type: typeMapping[type] || "other",
+          description,
+          location,
+        }),
+      });
+
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData.error || "Submission failed");
+      }
+
+      setSubmitted(true);
+    } catch (err) {
+      setSubmitError(err instanceof Error ? err.message : "Failed to submit report. Please try again.");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const handleReset = () => {
@@ -46,6 +84,7 @@ export default function ReportPage() {
     setConstituency("");
     setWard("");
     setSubmitted(false);
+    setSubmitError(null);
   };
 
   const availableConstituencies = county ? constituenciesByCounty[county] || [] : [];
@@ -201,18 +240,41 @@ export default function ReportPage() {
               </div>
             </div>
 
+            <AnimatePresence>
+              {submitError && (
+                <motion.div
+                  initial={{ opacity: 0, y: -10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -10 }}
+                  className="p-3 rounded-xl bg-red-500/10 border border-red-500/20 flex items-center gap-2"
+                >
+                  <XCircle className="w-4 h-4 text-red-400 shrink-0" />
+                  <p className="text-red-400 text-sm">{submitError}</p>
+                </motion.div>
+              )}
+            </AnimatePresence>
+
             <button
               onClick={handleSubmit}
-              disabled={!type || !description || !county}
+              disabled={!type || !description || !county || submitting}
               className={cn(
                 "w-full py-3.5 rounded-xl text-sm font-medium flex items-center justify-center gap-2 transition-colors",
-                type && description && county
+                type && description && county && !submitting
                   ? "bg-red-500/20 border border-red-500/30 text-red-400 hover:bg-red-500/30"
                   : "bg-white/[0.05] text-white/20 cursor-not-allowed"
               )}
             >
-              <AlertTriangle className="w-4 h-4" />
-              Submit Report
+              {submitting ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  Submitting...
+                </>
+              ) : (
+                <>
+                  <AlertTriangle className="w-4 h-4" />
+                  Submit Report
+                </>
+              )}
             </button>
           </motion.div>
         )}

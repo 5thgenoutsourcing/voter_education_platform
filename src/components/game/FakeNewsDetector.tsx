@@ -25,6 +25,8 @@ interface NewsScenario {
   redFlags: string[];
 }
 
+// TODO: In the future, fetch scenarios from `/api/game/fake-news`
+// const scenarios = await fetch("/api/game/fake-news").then(r => r.json());
 const scenarios: NewsScenario[] = [
   {
     id: 1,

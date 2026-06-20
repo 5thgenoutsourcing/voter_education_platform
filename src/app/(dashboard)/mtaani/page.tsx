@@ -1,8 +1,8 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import { MessageSquare, User, Clock, MapPin, Plus, X, ArrowUpRight } from "lucide-react";
+import { MessageSquare, User, Clock, MapPin, Plus, X, ArrowUpRight, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { counties } from "@/lib/data/counties";
 
@@ -15,41 +15,98 @@ interface Post {
   replies: number;
 }
 
-const mockPosts: Post[] = [
-  { id: "p-1", author: "Jane Muthoni", county: "Nairobi City", content: "Does anyone know the exact opening time for polling stations in Nairobi Central? I need to plan my day around voting.", timestamp: "2 hours ago", replies: 5 },
-  { id: "p-2", author: "Peter Ochieng", county: "Nairobi City", content: "Just verified my voter registration via the IEBC SMS service. Sent my ID number to 70000 and got my polling station details instantly. Highly recommend everyone does this before election day!", timestamp: "5 hours ago", replies: 12 },
-  { id: "p-3", author: "Fatuma Hassan", county: "Mombasa", content: "Are there any voter education forums happening in Mombasa this weekend? I want to learn more about the devolved positions — Governor vs Senator vs Women Rep.", timestamp: "1 day ago", replies: 3 },
-  { id: "p-4", author: "Brian Kiprono", county: "Mombasa", content: "Mombasa residents: the IEBC will be at Mama Ngina Waterfront this Saturday for voter registration. Bring your original ID. Spread the word!", timestamp: "1 day ago", replies: 8 },
-  { id: "p-5", author: "Achieng Nyaboke", county: "Kisumu", content: "I'm a first-time voter and I'm confused about the 6 ballot papers. Can someone explain the colour coding and what each one is for? Also, what happens if I mark the wrong box?", timestamp: "3 days ago", replies: 15 },
-  { id: "p-6", author: "David Mbithi", county: "Kisumu", content: "Check out the IEBC voter education portal. They have sample ballot papers for each county so you can practice before election day. Very helpful for first-time voters.", timestamp: "4 days ago", replies: 6 },
-  { id: "p-7", author: "Wanjiku Kamau", county: "Nairobi City", content: "Kaunti yangu: I want to understand — what exactly does a Women Representative do? How is that different from the MP? And do I vote for both?", timestamp: "5 days ago", replies: 9 },
-  { id: "p-8", author: "Otieno Mboya", county: "Mombasa", content: "For those in Likoni: the ferry schedule on election day will be extended. County government has confirmed this. Plan your travel accordingly.", timestamp: "6 days ago", replies: 4 },
-];
+function SkeletonPosts() {
+  return (
+    <div className="space-y-4">
+      {Array.from({ length: 4 }).map((_, i) => (
+        <div
+          key={i}
+          className={cn(
+            "p-5 rounded-2xl animate-pulse",
+            "backdrop-blur-2xl bg-white/[0.03] border border-white/[0.08]"
+          )}
+        >
+          <div className="flex items-start gap-3 mb-3">
+            <div className="w-10 h-10 rounded-full bg-white/[0.06]" />
+            <div className="flex-1">
+              <div className="h-4 w-32 bg-white/[0.06] rounded mb-2" />
+              <div className="h-3 w-20 bg-white/[0.04] rounded" />
+            </div>
+          </div>
+          <div className="space-y-2 mb-3">
+            <div className="h-3 w-full bg-white/[0.03] rounded" />
+            <div className="h-3 w-4/5 bg-white/[0.03] rounded" />
+          </div>
+          <div className="h-3 w-24 bg-white/[0.04] rounded" />
+        </div>
+      ))}
+    </div>
+  );
+}
 
 export default function MtaaniPage() {
   const [selectedCounty, setSelectedCounty] = useState("All Counties");
   const [showNewPost, setShowNewPost] = useState(false);
   const [newPostContent, setNewPostContent] = useState("");
-  const [posts, setPosts] = useState(mockPosts);
+  const [posts, setPosts] = useState<Post[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [posting, setPosting] = useState(false);
+  const [postError, setPostError] = useState<string | null>(null);
+
+  useEffect(() => {
+    async function fetchPosts() {
+      try {
+        setLoading(true);
+        setError(null);
+        const res = await fetch("/api/mtaani");
+        if (!res.ok) throw new Error("Failed to load discussions");
+        const data = await res.json();
+        setPosts(data);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Failed to load community discussions");
+      } finally {
+        setLoading(false);
+      }
+    }
+    fetchPosts();
+  }, []);
 
   const filteredPosts = useMemo(() => {
     if (selectedCounty === "All Counties") return posts;
     return posts.filter((p) => p.county === selectedCounty);
   }, [selectedCounty, posts]);
 
-  const handleNewPost = () => {
+  const handleNewPost = async () => {
     if (!newPostContent.trim()) return;
-    const newPost: Post = {
-      id: `p-${Date.now()}`,
-      author: "You",
-      county: selectedCounty === "All Counties" ? "Nairobi City" : selectedCounty,
-      content: newPostContent.trim(),
-      timestamp: "Just now",
-      replies: 0,
-    };
-    setPosts([newPost, ...posts]);
-    setNewPostContent("");
-    setShowNewPost(false);
+
+    setPosting(true);
+    setPostError(null);
+
+    try {
+      const res = await fetch("/api/mtaani", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          content: newPostContent.trim(),
+          county: selectedCounty === "All Counties" ? "Nairobi City" : selectedCounty,
+        }),
+      });
+
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData.error || "Failed to post discussion");
+      }
+
+      const newPost = await res.json();
+      setPosts([newPost, ...posts]);
+      setNewPostContent("");
+      setShowNewPost(false);
+    } catch (err) {
+      setPostError(err instanceof Error ? err.message : "Failed to post. Please try again.");
+    } finally {
+      setPosting(false);
+    }
   };
 
   return (
@@ -123,17 +180,36 @@ export default function MtaaniPage() {
                   "focus:outline-none focus:border-[#C8A951]/50 transition-all"
                 )}
               />
+              <AnimatePresence>
+                {postError && (
+                  <motion.p
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: "auto" }}
+                    exit={{ opacity: 0, height: 0 }}
+                    className="text-red-400 text-sm mt-2"
+                  >
+                    {postError}
+                  </motion.p>
+                )}
+              </AnimatePresence>
               <div className="flex justify-end mt-3">
                 <button
                   onClick={handleNewPost}
-                  disabled={!newPostContent.trim()}
+                  disabled={!newPostContent.trim() || posting}
                   className={cn(
-                    "px-5 py-2.5 rounded-xl text-sm font-medium",
+                    "px-5 py-2.5 rounded-xl text-sm font-medium flex items-center gap-2",
                     "bg-[#C8A951] text-black hover:bg-[#D4B55D] transition-colors",
                     "disabled:opacity-30 disabled:cursor-not-allowed"
                   )}
                 >
-                  Post Discussion
+                  {posting ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      Posting...
+                    </>
+                  ) : (
+                    "Post Discussion"
+                  )}
                 </button>
               </div>
             </div>
@@ -142,7 +218,28 @@ export default function MtaaniPage() {
       </AnimatePresence>
 
       <div className="space-y-4">
-        {filteredPosts.length === 0 ? (
+        {loading ? (
+          <SkeletonPosts />
+        ) : error ? (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className={cn(
+              "p-12 text-center rounded-2xl",
+              "backdrop-blur-2xl bg-red-500/5 border border-red-500/20"
+            )}
+          >
+            <MessageSquare className="w-14 h-14 text-red-400/20 mx-auto mb-4" />
+            <p className="text-red-400 font-medium mb-2">Failed to load discussions</p>
+            <p className="text-white/40 text-sm mb-4">{error}</p>
+            <button
+              onClick={() => window.location.reload()}
+              className="px-4 py-2 rounded-xl text-sm bg-white/[0.05] border border-white/[0.1] text-white/60 hover:bg-white/[0.08] transition-colors"
+            >
+              Retry
+            </button>
+          </motion.div>
+        ) : filteredPosts.length === 0 ? (
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -156,7 +253,7 @@ export default function MtaaniPage() {
               No discussions yet in your area
             </h3>
             <p className="text-white/30 text-sm max-w-md mx-auto">
-              Start the conversation! Be the first to post about election preparedness in {" "}
+              Start the conversation! Be the first to post about election preparedness in{" "}
               {selectedCounty === "All Counties" ? "your county" : selectedCounty}.
             </p>
           </motion.div>

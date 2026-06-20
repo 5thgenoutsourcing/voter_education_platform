@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import {
   CheckCircle2,
@@ -8,10 +8,9 @@ import {
   ArrowRight,
   ArrowLeft,
   Trophy,
-  Sparkles,
-  PartyPopper,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import type { CandidateData } from "@/types";
 
 interface BallotCandidate {
   name: string;
@@ -27,13 +26,21 @@ interface BallotPaper {
   candidates: BallotCandidate[];
 }
 
-const ballotPapers: BallotPaper[] = [
+const POSITIONS = [
+  { key: "President", color: "White/Cream", colorHex: "#F5F0E8", description: "Ballot 1 of 6 — The Presidential ballot (Form 34A). Choose Kenya's Head of State and Commander-in-Chief. The President must win 50%+1 nationally and 25% in at least 24 counties." },
+  { key: "Governor", color: "Blue", colorHex: "#3B82F6", description: "Ballot 2 of 6 — The Gubernatorial ballot (Form 35A). Elect the Chief Executive of your county government. The Governor oversees county departments, budget, and development." },
+  { key: "Senator", color: "Yellow", colorHex: "#FBBF24", description: "Ballot 3 of 6 — The Senator ballot (Form 36A). Elect your county's representative in the Senate. Senators protect county interests and oversee revenue allocation." },
+  { key: "Women Representative", color: "Green", colorHex: "#22C55E", description: "Ballot 4 of 6 — The Women Representative ballot (Form 37A). Elect the voice for women and marginalised groups in the National Assembly." },
+  { key: "Member of Parliament", color: "Beige/Buff", colorHex: "#D4A574", description: "Ballot 5 of 6 — The MP ballot (Form 38A). Elect your constituency's representative in the National Assembly. MPs make national laws and manage NG-CDF funds." },
+  { key: "Member of County Assembly", color: "Pink", colorHex: "#EC4899", description: "Ballot 6 of 6 — The MCA ballot (Form 39A). Elect your ward's representative in the County Assembly. MCAs oversee county legislation, budget, and the County Executive." },
+];
+
+const FALLBACK_BALLOTS: BallotPaper[] = [
   {
     position: "President",
     color: "White/Cream",
     colorHex: "#F5F0E8",
-    description:
-      "Ballot 1 of 6 — The Presidential ballot (Form 34A). Choose Kenya's Head of State and Commander-in-Chief. The President must win 50%+1 nationally and 25% in at least 24 counties.",
+    description: "Ballot 1 of 6 — The Presidential ballot (Form 34A). Choose Kenya's Head of State and Commander-in-Chief. The President must win 50%+1 nationally and 25% in at least 24 counties.",
     candidates: [
       { name: "Dr. William Ruto", party: "United Democratic Alliance (UDA)", symbol: "Wheelbarrow" },
       { name: "Raila Odinga", party: "Orange Democratic Movement (ODM)", symbol: "Orange" },
@@ -45,8 +52,7 @@ const ballotPapers: BallotPaper[] = [
     position: "Governor",
     color: "Blue",
     colorHex: "#3B82F6",
-    description:
-      "Ballot 2 of 6 — The Gubernatorial ballot (Form 35A). Elect the Chief Executive of your county government. The Governor oversees county departments, budget, and development.",
+    description: "Ballot 2 of 6 — The Gubernatorial ballot (Form 35A). Elect the Chief Executive of your county government. The Governor oversees county departments, budget, and development.",
     candidates: [
       { name: "Johnson Sakaja", party: "United Democratic Alliance (UDA)", symbol: "Wheelbarrow" },
       { name: "Polycarp Igathe", party: "Jubilee Party", symbol: "Dove" },
@@ -57,8 +63,7 @@ const ballotPapers: BallotPaper[] = [
     position: "Senator",
     color: "Yellow",
     colorHex: "#FBBF24",
-    description:
-      "Ballot 3 of 6 — The Senator ballot (Form 36A). Elect your county's representative in the Senate. Senators protect county interests and oversee revenue allocation.",
+    description: "Ballot 3 of 6 — The Senator ballot (Form 36A). Elect your county's representative in the Senate. Senators protect county interests and oversee revenue allocation.",
     candidates: [
       { name: "Edwin Sifuna", party: "Orange Democratic Movement (ODM)", symbol: "Orange" },
       { name: "Bishop Margaret Wanjiru", party: "United Democratic Alliance (UDA)", symbol: "Wheelbarrow" },
@@ -69,8 +74,7 @@ const ballotPapers: BallotPaper[] = [
     position: "Women Representative",
     color: "Green",
     colorHex: "#22C55E",
-    description:
-      "Ballot 4 of 6 — The Women Representative ballot (Form 37A). Elect the voice for women and marginalised groups in the National Assembly.",
+    description: "Ballot 4 of 6 — The Women Representative ballot (Form 37A). Elect the voice for women and marginalised groups in the National Assembly.",
     candidates: [
       { name: "Esther Passaris", party: "Orange Democratic Movement (ODM)", symbol: "Orange" },
       { name: "Millicent Omanga", party: "United Democratic Alliance (UDA)", symbol: "Wheelbarrow" },
@@ -81,8 +85,7 @@ const ballotPapers: BallotPaper[] = [
     position: "Member of Parliament (MP)",
     color: "Beige/Buff",
     colorHex: "#D4A574",
-    description:
-      "Ballot 5 of 6 — The MP ballot (Form 38A). Elect your constituency's representative in the National Assembly. MPs make national laws and manage NG-CDF funds.",
+    description: "Ballot 5 of 6 — The MP ballot (Form 38A). Elect your constituency's representative in the National Assembly. MPs make national laws and manage NG-CDF funds.",
     candidates: [
       { name: "Timothy Wanyonyi", party: "Orange Democratic Movement (ODM)", symbol: "Orange" },
       { name: "John Njoroge", party: "United Democratic Alliance (UDA)", symbol: "Wheelbarrow" },
@@ -94,8 +97,7 @@ const ballotPapers: BallotPaper[] = [
     position: "Member of County Assembly (MCA)",
     color: "Pink",
     colorHex: "#EC4899",
-    description:
-      "Ballot 6 of 6 — The MCA ballot (Form 39A). Elect your ward's representative in the County Assembly. MCAs oversee county legislation, budget, and the County Executive.",
+    description: "Ballot 6 of 6 — The MCA ballot (Form 39A). Elect your ward's representative in the County Assembly. MCAs oversee county legislation, budget, and the County Executive.",
     candidates: [
       { name: "Jane Akinyi", party: "Orange Democratic Movement (ODM)", symbol: "Orange" },
       { name: "Peter Otieno", party: "United Democratic Alliance (UDA)", symbol: "Wheelbarrow" },
@@ -104,7 +106,33 @@ const ballotPapers: BallotPaper[] = [
   },
 ];
 
+function SkeletonBallot() {
+  return (
+    <div className={cn(
+      "p-6 rounded-2xl animate-pulse",
+      "backdrop-blur-2xl bg-white/[0.03] border border-white/[0.08]"
+    )}>
+      <div className="flex items-center gap-3 mb-4">
+        <div className="w-10 h-10 rounded-lg bg-white/[0.06]" />
+        <div>
+          <div className="h-6 w-40 bg-white/[0.06] rounded mb-1" />
+          <div className="h-3 w-24 bg-white/[0.04] rounded" />
+        </div>
+      </div>
+      <div className="h-16 w-full bg-white/[0.03] rounded-xl mb-5" />
+      <div className="space-y-2.5 mb-6">
+        {Array.from({ length: 4 }).map((_, i) => (
+          <div key={i} className="h-16 w-full bg-white/[0.02] rounded-xl" />
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export default function PracticeBallot() {
+  const [ballotPapers, setBallotPapers] = useState<BallotPaper[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [currentStep, setCurrentStep] = useState(0);
   const [selections, setSelections] = useState<(number | null)[]>(
     new Array(6).fill(null)
@@ -113,6 +141,56 @@ export default function PracticeBallot() {
   const [showSummary, setShowSummary] = useState(false);
   const [showCelebration, setShowCelebration] = useState(false);
   const [showSpoiltEducation, setShowSpoiltEducation] = useState(false);
+
+  useEffect(() => {
+    async function fetchBallot() {
+      try {
+        setLoading(true);
+        setLoadError(false);
+
+        const results = await Promise.all(
+          POSITIONS.map(async (pos) => {
+            try {
+              const res = await fetch(
+                `/api/data/candidates?position=${encodeURIComponent(pos.key)}`
+              );
+              if (!res.ok) return null;
+              const candidates: CandidateData[] = await res.json();
+              if (candidates.length === 0) return null;
+
+              return {
+                position: pos.key,
+                color: pos.color,
+                colorHex: pos.colorHex,
+                description: pos.description,
+                candidates: candidates.map((c) => ({
+                  name: c.name,
+                  party: c.party?.name ?? "Independent",
+                  symbol: c.party?.slogan ?? "N/A",
+                })),
+              } as BallotPaper;
+            } catch {
+              return null;
+            }
+          })
+        );
+
+        const valid = results.filter((b): b is BallotPaper => b !== null);
+
+        if (valid.length >= 6) {
+          setBallotPapers(valid);
+        } else {
+          setBallotPapers(FALLBACK_BALLOTS);
+        }
+      } catch {
+        setLoadError(true);
+        setBallotPapers(FALLBACK_BALLOTS);
+      } finally {
+        setLoading(false);
+      }
+    }
+    fetchBallot();
+  }, []);
 
   const current = ballotPapers[currentStep];
   const progress = ((currentStep + 1) / 6) * 100;
@@ -320,6 +398,30 @@ export default function PracticeBallot() {
       </div>
     );
   }
+
+  if (loading) {
+    return (
+      <div className="space-y-6">
+        <div
+          className={cn(
+            "p-4 rounded-2xl",
+            "backdrop-blur-2xl bg-white/[0.03] border border-white/[0.08]"
+          )}
+        >
+          <div className="flex items-center justify-between mb-2">
+            <div className="h-4 w-20 bg-white/[0.06] rounded" />
+            <div className="h-4 w-10 bg-white/[0.06] rounded" />
+          </div>
+          <div className="h-2 rounded-full bg-white/[0.05] overflow-hidden">
+            <div className="h-full rounded-full w-1/6" />
+          </div>
+        </div>
+        <SkeletonBallot />
+      </div>
+    );
+  }
+
+  if (!current) return null;
 
   return (
     <div className="space-y-6">
