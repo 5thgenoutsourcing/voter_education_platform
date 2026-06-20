@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import {
   Heart,
@@ -17,7 +17,6 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { rightsCategories } from "@/lib/data/kenya-rights";
 import type { Right, RightsCategory } from "@/types";
 
 const iconMap: Record<string, LucideIcon> = {
@@ -39,7 +38,10 @@ interface Breadcrumb {
 
 function Breadcrumbs({ items }: { items: Breadcrumb[] }) {
   return (
-    <nav className="flex items-center gap-2 text-sm mb-6" aria-label="Breadcrumb">
+    <nav
+      className="flex items-center gap-2 text-sm mb-6"
+      aria-label="Breadcrumb"
+    >
       {items.map((item, i) => (
         <span key={item.label} className="flex items-center gap-2">
           {i > 0 && <ChevronRight className="h-3.5 w-3.5 text-white/20" />}
@@ -49,7 +51,7 @@ function Breadcrumbs({ items }: { items: Breadcrumb[] }) {
               "transition-colors",
               i === items.length - 1
                 ? "text-white font-medium"
-                : "text-white/40 hover:text-white/70"
+                : "text-white/40 hover:text-white/70",
             )}
           >
             {item.label}
@@ -76,14 +78,17 @@ function CategoryCard({
       className={cn(
         "w-full text-left p-6 transition-all duration-300 group",
         "backdrop-blur-2xl bg-white/[0.03] border border-white/[0.08] rounded-2xl shadow-2xl",
-        "hover:border-white/[0.2] hover:bg-white/[0.06] hover:scale-[1.02]"
+        "hover:border-white/[0.2] hover:bg-white/[0.06] hover:scale-[1.02]",
       )}
       whileHover={{ scale: 1.02 }}
     >
       <div className="flex items-start gap-4">
         <div
           className="w-12 h-12 rounded-xl flex items-center justify-center shrink-0"
-          style={{ backgroundColor: `${category.color}20`, color: category.color }}
+          style={{
+            backgroundColor: `${category.color}20`,
+            color: category.color,
+          }}
         >
           <Icon className="h-6 w-6" />
         </div>
@@ -100,7 +105,8 @@ function CategoryCard({
                 color: category.color,
               }}
             >
-              {category.rights.length} right{category.rights.length !== 1 ? "s" : ""}
+              {category.rights.length} right
+              {category.rights.length !== 1 ? "s" : ""}
             </span>
             <ChevronRight className="h-4 w-4 text-white/20 group-hover:text-white/50 transition-colors" />
           </div>
@@ -130,7 +136,7 @@ function RightItem({
       className={cn(
         "w-full text-left p-5 transition-all duration-300 group",
         "backdrop-blur-2xl bg-white/[0.03] border border-white/[0.08] rounded-xl",
-        "hover:border-white/[0.15] hover:bg-white/[0.05]"
+        "hover:border-white/[0.15] hover:bg-white/[0.05]",
       )}
     >
       <div className="flex items-center justify-between">
@@ -179,7 +185,7 @@ function RightDetail({
       <div
         className={cn(
           "p-6 sm:p-8",
-          "backdrop-blur-2xl bg-white/[0.03] border border-white/[0.08] rounded-2xl shadow-2xl"
+          "backdrop-blur-2xl bg-white/[0.03] border border-white/[0.08] rounded-2xl shadow-2xl",
         )}
       >
         <div className="flex items-center gap-3 mb-2">
@@ -199,7 +205,7 @@ function RightDetail({
           <div
             className={cn(
               "p-5 rounded-xl mb-8",
-              "backdrop-blur-2xl bg-white/[0.03] border border-white/[0.08]"
+              "backdrop-blur-2xl bg-white/[0.03] border border-white/[0.08]",
             )}
           >
             <h4 className="text-sm font-semibold text-white/60 uppercase tracking-wider mb-2">
@@ -241,7 +247,7 @@ function RightDetail({
             <div
               className={cn(
                 "p-4 rounded-xl",
-                "bg-[#C8A951]/10 border border-[#C8A951]/20"
+                "bg-[#C8A951]/10 border border-[#C8A951]/20",
               )}
             >
               <p className="text-white/70 text-sm leading-relaxed">
@@ -255,10 +261,64 @@ function RightDetail({
   );
 }
 
+function CategoryCardSkeleton() {
+  return (
+    <div
+      className={cn(
+        "w-full p-6 animate-pulse",
+        "backdrop-blur-2xl bg-white/[0.03] border border-white/[0.08] rounded-2xl",
+      )}
+    >
+      <div className="flex items-start gap-4">
+        <div className="w-12 h-12 rounded-xl bg-white/[0.06] shrink-0" />
+        <div className="flex-1 space-y-3">
+          <div className="h-5 w-2/3 bg-white/[0.06] rounded" />
+          <div className="h-4 w-full bg-white/[0.04] rounded" />
+          <div className="h-4 w-5/6 bg-white/[0.04] rounded" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function RightsExplorer() {
   const [viewLevel, setViewLevel] = useState<ViewLevel>("categories");
-  const [selectedCategory, setSelectedCategory] = useState<RightsCategory | null>(null);
+  const [selectedCategory, setSelectedCategory] =
+    useState<RightsCategory | null>(null);
   const [selectedRight, setSelectedRight] = useState<Right | null>(null);
+  const [categories, setCategories] = useState<RightsCategory[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function fetchRights() {
+      try {
+        const res = await fetch("/api/data/rights");
+        if (!res.ok) {
+          throw new Error(`Failed to fetch rights data (${res.status})`);
+        }
+        const data = await res.json();
+        if (!cancelled) {
+          setCategories(data.categories ?? []);
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setError(
+            err instanceof Error ? err.message : "Failed to load rights data",
+          );
+        }
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }
+
+    fetchRights();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const handleCategoryClick = (category: RightsCategory) => {
     setSelectedCategory(category);
@@ -283,7 +343,11 @@ export default function RightsExplorer() {
   };
 
   const breadcrumbs: Breadcrumb[] = [
-    { label: "Constitutional Rights", level: "categories", onClick: handleBackToCategories },
+    {
+      label: "Constitutional Rights",
+      level: "categories",
+      onClick: handleBackToCategories,
+    },
   ];
 
   if (viewLevel !== "categories" && selectedCategory) {
@@ -302,21 +366,46 @@ export default function RightsExplorer() {
     });
   }
 
-  if (!rightsCategories || rightsCategories.length === 0) {
-    return (
-      <div className="text-center py-20">
-        <p className="text-white/40">No rights data available.</p>
-      </div>
-    );
-  }
-
   return (
     <section className="py-12 px-6">
       <div className="max-w-4xl mx-auto">
-        <Breadcrumbs items={breadcrumbs} />
+        {viewLevel === "categories" && <Breadcrumbs items={breadcrumbs} />}
+
+        {error && (
+          <div
+            className={cn(
+              "text-center py-8 px-6 rounded-2xl mb-8",
+              "bg-[#D62828]/10 border border-[#D62828]/20",
+            )}
+          >
+            <p className="text-[#D62828] text-sm font-medium mb-2">
+              Could not load rights data
+            </p>
+            <p className="text-white/40 text-xs">{error}</p>
+          </div>
+        )}
 
         <AnimatePresence mode="wait">
-          {viewLevel === "categories" && (
+          {loading && viewLevel === "categories" && (
+            <motion.div
+              key="loading"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+            >
+              <div className="mb-8">
+                <div className="h-8 w-64 bg-white/[0.06] rounded mb-3" />
+                <div className="h-4 w-full max-w-md bg-white/[0.04] rounded" />
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <CategoryCardSkeleton />
+                <CategoryCardSkeleton />
+                <CategoryCardSkeleton />
+              </div>
+            </motion.div>
+          )}
+
+          {!loading && !error && viewLevel === "categories" && (
             <motion.div
               key="categories"
               initial={{ opacity: 0, y: 16 }}
@@ -333,15 +422,27 @@ export default function RightsExplorer() {
                   rights and freedoms. Select a category below to learn more.
                 </p>
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {rightsCategories.map((category) => (
-                  <CategoryCard
-                    key={category.id}
-                    category={category}
-                    onClick={() => handleCategoryClick(category)}
-                  />
-                ))}
-              </div>
+
+              {categories.length === 0 ? (
+                <div
+                  className={cn(
+                    "text-center py-20",
+                    "backdrop-blur-2xl bg-white/[0.03] border border-white/[0.08] rounded-2xl",
+                  )}
+                >
+                  <p className="text-white/40">No rights data available.</p>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {categories.map((category) => (
+                    <CategoryCard
+                      key={category.id}
+                      category={category}
+                      onClick={() => handleCategoryClick(category)}
+                    />
+                  ))}
+                </div>
+              )}
             </motion.div>
           )}
 
@@ -353,6 +454,7 @@ export default function RightsExplorer() {
               exit={{ opacity: 0, y: -16 }}
               transition={{ duration: 0.25 }}
             >
+              <Breadcrumbs items={breadcrumbs} />
               <div className="mb-8">
                 <div className="flex items-center gap-3 mb-2">
                   {(() => {
@@ -380,7 +482,7 @@ export default function RightsExplorer() {
                 <div
                   className={cn(
                     "text-center py-16",
-                    "backdrop-blur-2xl bg-white/[0.03] border border-white/[0.08] rounded-2xl"
+                    "backdrop-blur-2xl bg-white/[0.03] border border-white/[0.08] rounded-2xl",
                   )}
                 >
                   <p className="text-white/40">

@@ -1,7 +1,7 @@
 "use client";
 
+import { useState, useEffect, useRef } from "react";
 import { motion, useInView } from "motion/react";
-import { useRef } from "react";
 import {
   Landmark,
   Building2,
@@ -18,89 +18,127 @@ interface Responsibility {
   items: string[];
 }
 
-const nationalResponsibilities: Responsibility[] = [
-  {
-    title: "Defence & Security",
-    items: [
-      "National defence and Kenya Defence Forces",
-      "National Police Service",
-      "Prisons and correctional services",
-      "National security policy and coordination",
-    ],
-  },
-  {
-    title: "Foreign Affairs",
-    items: [
-      "Foreign policy and diplomacy",
-      "International treaties and agreements",
-      "Embassies and consulates abroad",
-      "Regional integration (EAC, AU)",
-    ],
-  },
-  {
-    title: "Economic Policy",
-    items: [
-      "National monetary policy and currency",
-      "National taxation and revenue",
-      "National economic planning and statistics",
-      "Regulation of banking and financial services",
-    ],
-  },
-  {
-    title: "Education & Health Policy",
-    items: [
-      "University education and tertiary institutions",
-      "National health policy and referral hospitals",
-      "Education standards and curriculum",
-      "National examination bodies",
-    ],
-  },
-];
+interface DevolutionData {
+  nationalResponsibilities: Responsibility[];
+  countyResponsibilities: Responsibility[];
+  revenueFlow: { label: string; share: string; icon: LucideIcon }[];
+  publicParticipation: {
+    title: string;
+    description: string;
+  }[];
+}
 
-const countyResponsibilities: Responsibility[] = [
-  {
-    title: "County Health Services",
-    items: [
-      "County health facilities and pharmacies",
-      "Ambulance and emergency services",
-      "Promotion of primary health care",
-      "Refuse removal and solid waste disposal",
+function resolveDevolutionData(): DevolutionData {
+  return {
+    nationalResponsibilities: [
+      {
+        title: "Defence & Security",
+        items: [
+          "National defence and Kenya Defence Forces",
+          "National Police Service",
+          "Prisons and correctional services",
+          "National security policy and coordination",
+        ],
+      },
+      {
+        title: "Foreign Affairs",
+        items: [
+          "Foreign policy and diplomacy",
+          "International treaties and agreements",
+          "Embassies and consulates abroad",
+          "Regional integration (EAC, AU)",
+        ],
+      },
+      {
+        title: "Economic Policy",
+        items: [
+          "National monetary policy and currency",
+          "National taxation and revenue",
+          "National economic planning and statistics",
+          "Regulation of banking and financial services",
+        ],
+      },
+      {
+        title: "Education & Health Policy",
+        items: [
+          "University education and tertiary institutions",
+          "National health policy and referral hospitals",
+          "Education standards and curriculum",
+          "National examination bodies",
+        ],
+      },
     ],
-  },
-  {
-    title: "County Infrastructure",
-    items: [
-      "County roads and street lighting",
-      "Public road transport within the county",
-      "Water and sanitation services",
-      "County markets and trading centres",
+    countyResponsibilities: [
+      {
+        title: "County Health Services",
+        items: [
+          "County health facilities and pharmacies",
+          "Ambulance and emergency services",
+          "Promotion of primary health care",
+          "Refuse removal and solid waste disposal",
+        ],
+      },
+      {
+        title: "County Infrastructure",
+        items: [
+          "County roads and street lighting",
+          "Public road transport within the county",
+          "Water and sanitation services",
+          "County markets and trading centres",
+        ],
+      },
+      {
+        title: "Agriculture & Livestock",
+        items: [
+          "Crop and animal husbandry extension",
+          "County abattoirs and livestock sale yards",
+          "County agricultural land management",
+          "Fisheries within county waters",
+        ],
+      },
+      {
+        title: "Local Services",
+        items: [
+          "Early childhood education and village polytechnics",
+          "County cultural activities and libraries",
+          "County parks, recreation, and sports",
+          "Animal control and welfare",
+        ],
+      },
     ],
-  },
-  {
-    title: "Agriculture & Livestock",
-    items: [
-      "Crop and animal husbandry extension",
-      "County abattoirs and livestock sale yards",
-      "County agricultural land management",
-      "Fisheries within county waters",
+    revenueFlow: [
+      {
+        label: "Constituency Development Fund (CDF)",
+        share: "2.5%",
+        icon: Building2,
+      },
+      { label: "County Equitable Share", share: "15%+", icon: Landmark },
+      { label: "National Government Budget", share: "82.5%", icon: Building2 },
     ],
-  },
-  {
-    title: "Local Services",
-    items: [
-      "Early childhood education and village polytechnics",
-      "County cultural activities and libraries",
-      "County parks, recreation, and sports",
-      "Animal control and welfare",
+    publicParticipation: [
+      {
+        title: "County Budget Forums",
+        description:
+          "Attend public budget hearings where county governments present proposed budgets. Citizens can give input on spending priorities for their ward.",
+      },
+      {
+        title: "Public Barazas",
+        description:
+          "Regular community meetings convened by county officials, MCAs, and chiefs where residents discuss development needs and hold leaders accountable.",
+      },
+      {
+        title: "County Integrated Development Plan (CIDP)",
+        description:
+          "Participate in the 5-year county planning process that determines development projects. Public input is legally required before approval.",
+      },
+      {
+        title: "Social Audit Committees",
+        description:
+          "Join or form citizen groups that monitor county projects and spending. Report findings to the County Assembly's Public Accounts Committee.",
+      },
     ],
-  },
-];
-
-const revenueFlow = [
-  { label: "Constituency Development Fund (CDF)", share: "2.5%", icon: Building2 },
-  { label: "County Equitable Share", share: "15%+", icon: Landmark },
-  { label: "National Government Budget", share: "82.5%", icon: Building2 },
-];
+  };
+}
 
 function ResponsibilityColumn({
   title,
@@ -117,7 +155,7 @@ function ResponsibilityColumn({
     <div
       className={cn(
         "p-6 sm:p-8 relative",
-        "backdrop-blur-2xl bg-white/[0.03] border border-white/[0.08] rounded-2xl shadow-2xl"
+        "backdrop-blur-2xl bg-white/[0.03] border border-white/[0.08] rounded-2xl shadow-2xl",
       )}
     >
       <div className="flex items-center gap-3 mb-6">
@@ -154,12 +192,16 @@ function ResponsibilityColumn({
   );
 }
 
-function RevenueFlowSection() {
+function RevenueFlowSection({
+  revenueFlow,
+}: {
+  revenueFlow: DevolutionData["revenueFlow"];
+}) {
   return (
     <motion.div
       className={cn(
         "p-6 sm:p-8 mt-8",
-        "backdrop-blur-2xl bg-white/[0.03] border border-white/[0.08] rounded-2xl shadow-2xl"
+        "backdrop-blur-2xl bg-white/[0.03] border border-white/[0.08] rounded-2xl shadow-2xl",
       )}
     >
       <div className="flex items-center gap-3 mb-6">
@@ -175,7 +217,7 @@ function RevenueFlowSection() {
             <div
               className={cn(
                 "flex-1 p-4 rounded-xl text-center",
-                "bg-white/[0.04] border border-white/[0.08]"
+                "bg-white/[0.04] border border-white/[0.08]",
               )}
             >
               <item.icon className="h-5 w-5 text-[#C8A951] mx-auto mb-2" />
@@ -202,12 +244,16 @@ function RevenueFlowSection() {
   );
 }
 
-function PublicParticipationCard() {
+function PublicParticipationCard({
+  items,
+}: {
+  items: DevolutionData["publicParticipation"];
+}) {
   return (
     <motion.div
       className={cn(
         "p-6 sm:p-8 mt-8",
-        "backdrop-blur-2xl bg-white/[0.03] border border-white/[0.08] rounded-2xl shadow-2xl"
+        "backdrop-blur-2xl bg-white/[0.03] border border-white/[0.08] rounded-2xl shadow-2xl",
       )}
     >
       <div className="flex items-center gap-3 mb-6">
@@ -224,34 +270,13 @@ function PublicParticipationCard() {
       </p>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        {[
-          {
-            title: "County Budget Forums",
-            description:
-              "Attend public budget hearings where county governments present proposed budgets. Citizens can give input on spending priorities for their ward.",
-          },
-          {
-            title: "Public Barazas",
-            description:
-              "Regular community meetings convened by county officials, MCAs, and chiefs where residents discuss development needs and hold leaders accountable.",
-          },
-          {
-            title: "County Integrated Development Plan (CIDP)",
-            description:
-              "Participate in the 5-year county planning process that determines development projects. Public input is legally required before approval.",
-          },
-          {
-            title: "Social Audit Committees",
-            description:
-              "Join or form citizen groups that monitor county projects and spending. Report findings to the County Assembly's Public Accounts Committee.",
-          },
-        ].map((item) => (
+        {items.map((item) => (
           <div
             key={item.title}
             className={cn(
               "p-4 rounded-xl",
               "bg-white/[0.03] border border-white/[0.06]",
-              "hover:bg-white/[0.05] transition-all duration-300"
+              "hover:bg-white/[0.05] transition-all duration-300",
             )}
           >
             <div className="flex items-center gap-2 mb-2">
@@ -268,9 +293,60 @@ function PublicParticipationCard() {
   );
 }
 
+function DevolutionSkeleton() {
+  return (
+    <section className="py-12 px-6">
+      <div className="max-w-5xl mx-auto animate-pulse">
+        <div className="mb-8">
+          <div className="h-8 w-72 bg-white/[0.06] rounded mb-3" />
+          <div className="h-4 w-full max-w-xl bg-white/[0.04] rounded" />
+        </div>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div className="h-80 bg-white/[0.03] border border-white/[0.08] rounded-2xl" />
+          <div className="h-80 bg-white/[0.03] border border-white/[0.08] rounded-2xl" />
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export default function DevolutionGuide() {
+  const [data, setData] = useState<DevolutionData | null>(null);
+  const [loading, setLoading] = useState(true);
   const ref = useRef<HTMLDivElement>(null);
   const isInView = useInView(ref, { once: true, margin: "-80px" });
+
+  useEffect(() => {
+    let cancelled = false;
+
+    function loadDevolutionData() {
+      const result = resolveDevolutionData();
+      if (!cancelled) {
+        setData(result);
+        setLoading(false);
+      }
+    }
+
+    const timer = setTimeout(loadDevolutionData, 100);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, []);
+
+  if (loading) {
+    return <DevolutionSkeleton />;
+  }
+
+  if (!data) {
+    return (
+      <section className="py-12 px-6">
+        <div className="max-w-5xl mx-auto text-center py-20">
+          <p className="text-white/40">No devolution data available.</p>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section className="py-12 px-6" ref={ref}>
@@ -299,13 +375,13 @@ export default function DevolutionGuide() {
         >
           <ResponsibilityColumn
             title="National Government"
-            responsibilities={nationalResponsibilities}
+            responsibilities={data.nationalResponsibilities}
             icon={Building2}
             accent="#1D3557"
           />
           <ResponsibilityColumn
             title="County Government"
-            responsibilities={countyResponsibilities}
+            responsibilities={data.countyResponsibilities}
             icon={Landmark}
             accent="#006400"
           />
@@ -316,7 +392,7 @@ export default function DevolutionGuide() {
           animate={isInView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.5, delay: 0.3 }}
         >
-          <RevenueFlowSection />
+          <RevenueFlowSection revenueFlow={data.revenueFlow} />
         </motion.div>
 
         <motion.div
@@ -324,7 +400,7 @@ export default function DevolutionGuide() {
           animate={isInView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.5, delay: 0.45 }}
         >
-          <PublicParticipationCard />
+          <PublicParticipationCard items={data.publicParticipation} />
         </motion.div>
       </div>
     </section>
