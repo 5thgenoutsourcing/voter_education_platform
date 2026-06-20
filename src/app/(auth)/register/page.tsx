@@ -36,6 +36,7 @@ export default function RegisterPage() {
   const [agreeTerms, setAgreeTerms] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [success, setSuccess] = useState(false);
 
   const strength = getPasswordStrength(password);
 
@@ -76,7 +77,7 @@ export default function RegisterPage() {
           result.error.message ?? "Registration failed. Please try again."
         );
       } else {
-        router.push("/dashboard");
+        setSuccess(true);
       }
     } catch {
       setError("An unexpected error occurred. Please try again.");
@@ -138,6 +139,30 @@ export default function RegisterPage() {
             </motion.div>
           )}
 
+          {success ? (
+            <div className="text-center py-4 space-y-4">
+              <div className="h-14 w-14 rounded-full bg-[#006400]/20 flex items-center justify-center mx-auto">
+                <svg className="h-7 w-7 text-[#006400]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+              </div>
+              <h3 className="text-white font-semibold text-lg">Check Your Email</h3>
+              <p className="text-white/50 text-sm">
+                We&apos;ve sent a verification link to <strong className="text-white/70">{email}</strong>.
+                Click the link in the email to verify your account and get started.
+              </p>
+              <p className="text-white/30 text-xs">
+                Didn&apos;t receive the email? Check your spam folder or try registering again.
+              </p>
+              <button
+                onClick={() => router.push("/login")}
+                className="text-[#C8A951] text-sm hover:underline"
+              >
+                Go to Sign In
+              </button>
+            </div>
+          ) : (
+          <>
           <form onSubmit={handleSubmit} className="space-y-5">
             <div>
               <label
@@ -416,6 +441,8 @@ export default function RegisterPage() {
               Sign In
             </Link>
           </p>
+          </>
+          )}
         </div>
       </motion.div>
     </div>
